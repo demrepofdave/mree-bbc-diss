@@ -92,7 +92,7 @@ mr_ee_y_coord                                 = &0021
 ; 0 = right; 1 = left; 2 = up; 3 = down
 zp_mr_ee_direction                                              = &0022
 level_number_scene_mod_10                                       = &0023
-zp_24_lives_remaining                                           = &0024
+lives_remaining_zp                                           = &0024
 L0025                                                           = &0025
 L0026                                                           = &0026
 
@@ -209,100 +209,108 @@ osbyte                                                          = &FFF4
 ; In this case only the first 32 bytes are used for this, and defined the four types
 ; of brick which are plotted as the mase background.  The rest are used for other
 ; parts of data for the game.
-    EQUB &C3, &66, &3C, &18, &3C, &66, &C3, &81   ; C00: C3 66 3C 18 3C 66 C3 81   .f<.<f..   ; VDU 224 - Level block 1 - X
-    EQUB &0F, &1E, &3C, &78, &F0, &E1, &C3, &87   ; C08: 0F 1E 3C 78 F0 E1 C3 87   ..<x....   ; VDU 225 - Level block 2 - Slide
-    EQUB   0, &7E, &7E, &7E,   0, &E7, &E7, &E7   ; C10: 00 7E 7E 7E 00 E7 E7 E7   .~~~....   ; VDU 226 - Level block 3 - Brick
-    EQUB &60, &F0, &F9, &FF, &9F, &0F,   6,   0   ; C18: 60 F0 F9 FF 9F 0F 06 00   `.......   ; VDU 227 - Level block 4 - Wavey
+    EQUB &C3, &66, &3C, &18, &3C, &66, &C3, &81   ; VDU 224 - Level block 1 - X
+    EQUB &0F, &1E, &3C, &78, &F0, &E1, &C3, &87   ; VDU 225 - Level block 2 - Slide
+    EQUB &00, &7E, &7E, &7E, &00, &E7, &E7, &E7   ; VDU 226 - Level block 3 - Brick
+    EQUB &60, &F0, &F9, &FF, &9F, &0F, &06, &00   ; VDU 227 - Level block 4 - Wavey
 
 .scene_and_score_zero_string_data
-    EQUB   1, &0E, &1F, &30,   1,   5, &1F, &45   ; 1920: 01 0E 1F 30 01 05 1F 45                ...0...E     :0C20[4]
-    EQUB &4E, &45, &43, &53,   0, &0D, &1F,   2   ; 1928: 4E 45 43 53 00 0D 1F 02                NECS....     :0C28[4]
-    EQUB &11                                      ; 1930: 11                                     .            :0C30[4]
-    EQUB 4                                        ; 1931: 04                                     .            :0C31[4]
+    EQUB &01, &0E, &1F, &30, &01, &05, &1F, &45   ; ...0...E
+    EQUB &4E, &45, &43, &53, &00, &0D, &1F, &02   ; NECS....
+    EQUB &11
+    EQUB &04
 
 .start_of_level_data
 
 .scene_10_level_data
-    EQUB &3F, &C0, &60, &60, &F0, &30, &98, &10   ; 1932: 3F C0 60 60 F0 30 98 10                ?.``.0..     :0C32[4]   ; Level 0 (e.g. scene 10) data begins
-    EQUB &8C, &10, &84, &10, &84, &10, &86, &10   ; 193A: 8C 10 84 10 84 10 86 10                ........     :0C3A[4]
-    EQUB &83, &10, &81, &90, &C0, &F0, &60, &60   ; 1942: 83 10 81 90 C0 F0 60 60                ......``     :0C42[4]
-    EQUB &3F, &C0, &1F, &15, &73, &18, &4A, &96   ; 194A: 3F C0 1F 15 73 18 4A 96                ?...s.J.     :0C4A[4]
-    EQUB &10, &E2                                 ; 1952: 10 E2                                  ..           :0C52[4]   ; Level 0 foreground/background brick color (0x22 = 34 bytes in total per level); Level 0 Brick character
+    EQUB &3F, &C0, &60, &60, &F0, &30, &98, &10   ; Level 0 (e.g. scene 10) data begins
+    EQUB &8C, &10, &84, &10, &84, &10, &86, &10
+    EQUB &83, &10, &81, &90, &C0, &F0, &60, &60
+    EQUB &3F, &C0, &1F, &15, &73, &18, &4A, &96
+    EQUB &10, &E2                                 ; Level 0 foreground/background brick color (0x22 = 34 bytes in total per level); Level 0 Brick character
 
 .scene_1_level_data
-    EQUB &0F, &C0,   4, &60,   4, &30,   4, &10   ; 1954: 0F C0 04 60 04 30 04 10                ...`.0..     :0C54[4]   ; Level 1 (e.g. scene 1) data begins
-    EQUB   4, &10,   4, &10,   4, &10,   4, &10   ; 195C: 04 10 04 10 04 10 04 10                ........     :0C5C[4]
-    EQUB   4, &10,   4, &10, &E4, &30, &A4, &60   ; 1964: 04 10 04 10 E4 30 A4 60                .....0.`     :0C64[4]
-    EQUB &FF, &C0, &1D, &62,   8,   1, &33, &86   ; 196C: FF C0 1D 62 08 01 33 86                ...b..3.     :0C6C[4]
-    EQUB &15, &E2                                 ; 1974: 15 E2                                  ..           :0C74[4]   ; Level 1 foreground/background brick color; Level 1 Brick character
+    EQUB &0F, &C0, &04, &60, &04, &30, &04, &10   ; Level 1 (e.g. scene 1) data begins
+    EQUB &04, &10, &04, &10, &04, &10, &04, &10
+    EQUB &04, &10, &04, &10, &E4, &30, &A4, &60
+    EQUB &FF, &C0, &1D, &62, &08, &01, &33, &86
+    EQUB &15, &E2                                 ; Level 1 foreground/background brick color; Level 1 Brick character
 
 .scene_2_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; 1976: 3F C0 60 60 C0 30 80 10                ?.``.0..     :0C76[4]   ; Level 2 data begins
-    EQUB   0, &10,   0, &10,   4, &30,   7, &E0   ; 197E: 00 10 00 10 04 30 07 E0                .....0..     :0C7E[4]
-    EQUB &1C,   0, &70,   0, &C0,   0, &80,   0   ; 1986: 1C 00 70 00 C0 00 80 00                ..p.....     :0C86[4]
-    EQUB &FF, &F0, &1D, &22, &49, &83,   5, &A8   ; 198E: FF F0 1D 22 49 83 05 A8                ..."I...     :0C8E[4]
-    EQUB &13, &E1                                 ; 1996: 13 E1                                  ..           :0C96[4]   ; Level 2 foreground/background brick color; Level 2 Brick character
+    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 2 data begins
+    EQUB   0, &10,   0, &10,   4, &30,   7, &E0
+    EQUB &1C,   0, &70,   0, &C0,   0, &80,   0
+    EQUB &FF, &F0, &1D, &22, &49, &83,   5, &A8
+    EQUB &13, &E1                                 ; Level 2 foreground/background brick color; Level 2 Brick character
 
 .scene_3_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; 1998: 3F C0 60 60 C0 30 80 10                ?.``.0..     :0C98[4]   ; Level 3 data begins
-    EQUB   0, &10,   0, &10,   4, &30, &0F, &E0   ; 19A0: 00 10 00 10 04 30 0F E0                .....0..     :0CA0[4]
-    EQUB   0, &30,   0, &10, &80, &10, &C0, &30   ; 19A8: 00 30 00 10 80 10 C0 30                .0.....0     :0CA8[4]
-    EQUB &7F, &E0, &1D, &33, &79,   4, &83, &38   ; 19B0: 7F E0 1D 33 79 04 83 38                ...3y..8     :0CB0[4]
-    EQUB &21, &E0                                 ; 19B8: 21 E0                                  !.           :0CB8[4]   ; Level 3 foreground/background brick color; Level 3 Brick character
+    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 3 data begins
+    EQUB   0, &10,   0, &10,   4, &30, &0F, &E0
+    EQUB   0, &30,   0, &10, &80, &10, &C0, &30
+    EQUB &7F, &E0, &1D, &33, &79,   4, &83, &38
+    EQUB &21, &E0                                 ; Level 3 foreground/background brick color; Level 3 Brick character
 
 .scene_4_level_data
-    EQUB &0F, &C0,   8, &40,   8, &40, &18, &40   ; 19BA: 0F C0 08 40 08 40 18 40                ...@.@.@     :0CBA[4]   ; Level 4 data begins
-    EQUB &10, &40, &30, &40, &24, &40, &3C, &40   ; 19C2: 10 40 30 40 24 40 3C 40                .@0@$@<@     :0CC2[4]
-    EQUB &E0, &40, &80, &40, &FF, &F0,   0, &40   ; 19CA: E0 40 80 40 FF F0 00 40                .@.@...@     :0CCA[4]
-    EQUB   7, &C0, &1D,   1, &1B,   4, &74, &A2   ; 19D2: 07 C0 1D 01 1B 04 74 A2                ......t.     :0CD2[4]
-    EQUB &42, &E0                                 ; 19DA: 42 E0                                  B.           :0CDA[4]   ; Level 4 foreground/background brick color; Level 4 Brick character
+    EQUB &0F, &C0,   8, &40,   8, &40, &18, &40   ; Level 4 data begins
+    EQUB &10, &40, &30, &40, &24, &40, &3C, &40
+    EQUB &E0, &40, &80, &40, &FF, &F0,   0, &40
+    EQUB   7, &C0, &1D,   1, &1B,   4, &74, &A2
+    EQUB &42, &E0                                 ; Level 4 foreground/background brick color; Level 4 Brick character
 
 .scene_5_level_data
-    EQUB &FF, &F0, &80,   0, &80,   0, &80,   0   ; 19DC: FF F0 80 00 80 00 80 00                ........     :0CDC[4]   ; Level 5 data begins
-    EQUB &80,   0, &FF, &E0, &0E, &30, &0E, &10   ; 19E4: 80 00 FF E0 0E 30 0E 10                .....0..     :0CE4[4]
-    EQUB   0, &10,   0, &10, &80, &10, &C0, &30   ; 19EC: 00 10 00 10 80 10 C0 30                .......0     :0CEC[4]
-    EQUB &7F, &E0, &1E, &22, &83, &49, &17, &97   ; 19F4: 7F E0 1E 22 83 49 17 97                ...".I..     :0CF4[4]
-    EQUB &14, &E0                                 ; 19FC: 14 E0                                  ..           :0CFC[4]   ; Level 5 foreground/background brick color; Level 5 Brick character
+    EQUB &FF, &F0, &80,   0, &80,   0, &80,   0   ; Level 5 data begins
+    EQUB &80,   0, &FF, &E0, &0E, &30, &0E, &10
+    EQUB   0, &10,   0, &10, &80, &10, &C0, &30
+    EQUB &7F, &E0, &1E, &22, &83, &49, &17, &97
+    EQUB &14, &E0                                 ; Level 5 foreground/background brick color; Level 5 Brick character
 
 .scene_6_level_data
-    EQUB &3F, &F0, &60,   0, &C0,   0, &80,   0   ; 19FE: 3F F0 60 00 C0 00 80 00                ?.`.....     :0CFE[4]   ; Level 6 data begins
-    EQUB &80,   0, &80,   0, &84,   0, &FF, &E0   ; 1A06: 80 00 80 00 84 00 FF E0                ........     :0D06[4]
-    EQUB &80, &30, &80, &10, &80, &10, &C0, &30   ; 1A0E: 80 30 80 10 80 10 C0 30                .0.....0     :0D0E[4]
-    EQUB &7F, &E0, &1E, &53, &19, &6A, &23, &A3   ; 1A16: 7F E0 1E 53 19 6A 23 A3                ...S.j#.     :0D16[4]
-    EQUB &21, &E0                                 ; 1A1E: 21 E0                                  !.           :0D1E[4]   ; Level 6 foreground/background brick color; Level 6 Brick character
+    EQUB &3F, &F0, &60,   0, &C0,   0, &80,   0   ; Level 6 data begins
+    EQUB &80,   0, &80,   0, &84,   0, &FF, &E0
+    EQUB &80, &30, &80, &10, &80, &10, &C0, &30
+    EQUB &7F, &E0, &1E, &53, &19, &6A, &23, &A3
+    EQUB &21, &E0                                 ; Level 6 foreground/background brick color; Level 6 Brick character
 
 .scene_7_level_data
-    EQUB &FF, &F0, &80, &10,   0, &30,   0, &60   ; 1A20: FF F0 80 10 00 30 00 60                .....0.`     :0D20[4]   ; Level 7 data begins
-    EQUB   0, &C0,   1, &80,   7,   0,   6,   0   ; 1A28: 00 C0 01 80 07 00 06 00                ........     :0D28[4]
-    EQUB   4,   0,   4,   0,   4,   0,   4,   0   ; 1A30: 04 00 04 00 04 00 04 00                ........     :0D30[4]
-    EQUB   4,   0, &1D, &43,   8, &12, &78, &A5   ; 1A38: 04 00 1D 43 08 12 78 A5                ...C..x.     :0D38[4]
-    EQUB &24, &E3                                 ; 1A40: 24 E3                                  $.           :0D40[4]   ; Level 7 foreground/background brick color; Level 7 Brick character
+    EQUB &FF, &F0, &80, &10,   0, &30,   0, &60   ; Level 7 data begins
+    EQUB   0, &C0,   1, &80,   7,   0,   6,   0
+    EQUB   4,   0,   4,   0,   4,   0,   4,   0
+    EQUB   4,   0, &1D, &43,   8, &12, &78, &A5
+    EQUB &24, &E3                                 ; Level 7 foreground/background brick color; Level 7 Brick character
 
 .scene_8_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; 1A42: 3F C0 60 60 C0 30 80 10                ?.``.0..     :0D42[4]   ; Level 8 data begins
-    EQUB &80, &10, &C0, &30, &64, &60, &3F, &C0   ; 1A4A: 80 10 C0 30 64 60 3F C0                ...0d`?.     :0D4A[4]
-    EQUB &E0, &70, &80, &10, &80, &10, &C0, &30   ; 1A52: E0 70 80 10 80 10 C0 30                .p.....0     :0D52[4]
-    EQUB &7F, &E0, &1D, &19, &6A, &22, &52, &82   ; 1A5A: 7F E0 1D 19 6A 22 52 82                ....j"R.     :0D5A[4]
-    EQUB &51, &E3                                 ; 1A62: 51 E3                                  Q.           :0D62[4]   ; Level 8 foreground/background brick color; Level 8 Brick character
+    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 8 data begins
+    EQUB &80, &10, &C0, &30, &64, &60, &3F, &C0
+    EQUB &E0, &70, &80, &10, &80, &10, &C0, &30
+    EQUB &7F, &E0, &1D, &19, &6A, &22, &52, &82
+    EQUB &51, &E3                                 ; Level 8 foreground/background brick color; Level 8 Brick character
 
 .scene_9_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; 1A64: 3F C0 60 60 C0 30 80 10                ?.``.0..     :0D64[4]   ; Level 9 data begins
-    EQUB &80, &10, &80, &10, &C4, &10, &7F, &F0   ; 1A6C: 80 10 80 10 C4 10 7F F0                ........     :0D6C[4]
-    EQUB   0, &10,   0, &10,   0, &30,   0, &60   ; 1A74: 00 10 00 10 00 30 00 60                .....0.`     :0D74[4]
-    EQUB &FF, &C0, &1E, &52, &75, &69, &23,   8   ; 1A7C: FF C0 1E 52 75 69 23 08                ...Rui#.     :0D7C[4]
-    EQUB &14, &E3                                 ; 1A84: 14 E3                                  ..           :0D84[4]   ; Level 9 foreground/background brick color; Level 9 Brick character
-; &1A86 referenced 3 times by &0E38, &0E42, &0E60
-.L0D86
-    EQUB 0                                        ; 1A86: 00                                     .            :0D86[4]
-; &1A87 referenced 3 times by &0E3D, &0E55, &0E5B
-.L0D87
-    EQUB   0,   0, &90,   4, &19, &10,   0, &F4   ; 1A87: 00 00 90 04 19 10 00 F4                ........     :0D87[4]
-    EQUB &FF,   2,   0,   1,   0                  ; 1A8F: FF 02 00 01 00                         .....        :0D8F[4]
+    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 9 data begins
+    EQUB &80, &10, &80, &10, &C4, &10, &7F, &F0
+    EQUB   0, &10,   0, &10,   0, &30,   0, &60
+    EQUB &FF, &C0, &1E, &52, &75, &69, &23,   8
+    EQUB &14, &E3                                 ; Level 9 foreground/background brick color; Level 9 Brick character
+
+; VDU string for PLOT4, which moves the graphics cursor to the next line in on
+; order to allor the blocks that make up the screen to be plotted.
+; VDU sequence is backwards (as index X is decremented in the plotting loop).
+.plot_4_x_y_movement_string
+    EQUB 0
+    EQUB 0
+    EQUB 0
+    EQUB 144
+    EQUB 4
+    EQUB 25
+
+; Following probably isn't used.
+    EQUB &10,   0, &F4
+    EQUB &FF,   2,   0,   1,   0
 
 .begin_new_game
     JSR restore_sprite_xy_length_offset_to_default_x18_x10;
     LDX #2
-    STX zp_24_lives_remaining
+    STX lives_remaining_zp
     STX scene_number_zp_plus_2_zp
     DEX
     DEX
@@ -412,15 +420,15 @@ ENDIF
     LDA #&1E
     STA dest_screenaddr_zp
     LDA #3
-    STA L0D86
+    STA plot_4_x_y_movement_string
     LDA #&B0
-    STA L0D87
+    STA plot_4_x_y_movement_string + 1
 
 .perform_vdu_25_plot_a_x_y
     LDX #5
 
 .loop_plot
-    LDA L0D86,X
+    LDA plot_4_x_y_movement_string,X
     JSR oswrch                                    ; Write character
     DEX
     BPL loop_plot
@@ -431,12 +439,12 @@ ENDIF
     JSR oswrch                                    ; Write character
     DEX
     BNE loop_until_brick_line_is_plotted
-    LDA L0D87
+    LDA plot_4_x_y_movement_string + 1
     SEC
     SBC #&20
-    STA L0D87
+    STA plot_4_x_y_movement_string + 1
     BCS skip_to_0E63
-    DEC L0D86
+    DEC plot_4_x_y_movement_string
 
 .skip_to_0E63
     DEC dest_screenaddr_zp
@@ -467,9 +475,8 @@ ENDIF
     LDA (zp_90_current_x_coord),Y
     AND source_spriteaddr_zp
     BNE skip_to_0E8F
-    JMP C0FA0
+    JMP skip_to_0FA0
 
-; &1B8F referenced 1 time by &0E8A
 .skip_to_0E8F
     LDA #&FF
     CPX #&65
@@ -484,331 +491,325 @@ ENDIF
     DEX
     BPL loop_C0E99
     TAX
-    BEQ C0EC6
+    BEQ skip_to_0EC6
     LDX #&0D
 
 .loop_C0EA4
-    JSR sub_C0B84                                 ; 1BA4: 20 84 0B                                ..          :0EA4[4]
-    CPX #&6D ; 'm'                                ; 1BA7: E0 6D                                  .m           :0EA7[4]
-    BNE loop_C0EA4                                ; 1BA9: D0 F9                                  ..           :0EA9[4]
-    DEC L063D                                     ; 1BAB: CE 3D 06                               .=.          :0EAB[4]
-    DEC L0640                                     ; 1BAE: CE 40 06                               .@.          :0EAE[4]
-    DEC L0697                                     ; 1BB1: CE 97 06                               ...          :0EB1[4]
-    DEC L069A                                     ; 1BB4: CE 9A 06                               ...          :0EB4[4]
-    LDA #&AA                                      ; 1BB7: A9 AA                                  ..           :0EB7[4]
-    STA L0643                                     ; 1BB9: 8D 43 06                               .C.          :0EB9[4]
-    STA L0691                                     ; 1BBC: 8D 91 06                               ...          :0EBC[4]
-    LSR A                                         ; 1BBF: 4A                                     J            :0EBF[4]
-    STA L0646                                     ; 1BC0: 8D 46 06                               .F.          :0EC0[4]
-    STA L0694                                     ; 1BC3: 8D 94 06                               ...          :0EC3[4]
-; &1BC6 referenced 1 time by &0EA0
-.C0EC6
-    LDA #0                                        ; 1BC6: A9 00                                  ..           :0EC6[4]
-    STA source_spriteaddr_zp + 1                   ; 1BC8: 85 85                                  ..           :0EC8[4]
-    LDY zp_83                                     ; 1BCA: A4 83                                  ..           :0ECA[4]
-    DEY                                           ; 1BCC: 88                                     .            :0ECC[4]
-    DEY                                           ; 1BCD: 88                                     .            :0ECD[4]
-    BMI C0EE3                                     ; 1BCE: 30 13                                  0.           :0ECE[4]
-    LDA (zp_90_current_x_coord),Y                 ; 1BD0: B1 90                                  ..           :0ED0[4]
-    AND source_spriteaddr_zp                   ; 1BD2: 25 84                                  %.           :0ED2[4]
-    BEQ C0EE3                                     ; 1BD4: F0 0D                                  ..           :0ED4[4]
-    INC source_spriteaddr_zp + 1                   ; 1BD6: E6 85                                  ..           :0ED6[4]
-    INC source_spriteaddr_zp + 1                   ; 1BD8: E6 85                                  ..           :0ED8[4]
-    LDX #1                                        ; 1BDA: A2 01                                  ..           :0EDA[4]
-; &1BDC referenced 1 time by &0EE1
+    JSR sub_C0B84
+    CPX #&6D
+    BNE loop_C0EA4
+    DEC L063D
+    DEC L0640
+    DEC L0697
+    DEC L069A
+    LDA #&AA
+    STA L0643
+    STA L0691
+    LSR A
+    STA L0646
+    STA L0694
+
+.skip_to_0EC6
+    LDA #0
+    STA source_spriteaddr_zp + 1
+    LDY zp_83
+    DEY
+    DEY
+    BMI skip_to_0EE3
+    LDA (zp_90_current_x_coord),Y
+    AND source_spriteaddr_zp
+    BEQ skip_to_0EE3
+    INC source_spriteaddr_zp + 1
+    INC source_spriteaddr_zp + 1
+    LDX #1
+
 .loop_C0EDC
-    JSR sub_C0B84                                 ; 1BDC: 20 84 0B                                ..          :0EDC[4]
-    CPX #&19                                      ; 1BDF: E0 19                                  ..           :0EDF[4]
-    BNE loop_C0EDC                                ; 1BE1: D0 F9                                  ..           :0EE1[4]
-; &1BE3 referenced 2 times by &0ECE, &0ED4
-.C0EE3
-    LDY zp_83                                     ; 1BE3: A4 83                                  ..           :0EE3[4]
-    INY                                           ; 1BE5: C8                                     .            :0EE5[4]
-    INY                                           ; 1BE6: C8                                     .            :0EE6[4]
-    CPY #&1A                                      ; 1BE7: C0 1A                                  ..           :0EE7[4]
-    BCS C0EFC                                     ; 1BE9: B0 11                                  ..           :0EE9[4]
-    LDA (zp_90_current_x_coord),Y                 ; 1BEB: B1 90                                  ..           :0EEB[4]
-    AND source_spriteaddr_zp                   ; 1BED: 25 84                                  %.           :0EED[4]
-    BEQ C0EFC                                     ; 1BEF: F0 0B                                  ..           :0EEF[4]
-    INC source_spriteaddr_zp + 1                   ; 1BF1: E6 85                                  ..           :0EF1[4]
-    LDX #&61 ; 'a'                                ; 1BF3: A2 61                                  .a           :0EF3[4]
-; &1BF5 referenced 1 time by &0EFA
+    JSR sub_C0B84
+    CPX #&19
+    BNE loop_C0EDC
+
+.skip_to_0EE3
+    LDY zp_83
+    INY
+    INY
+    CPY #&1A
+    BCS skip_to_0EFC
+    LDA (zp_90_current_x_coord),Y
+    AND source_spriteaddr_zp
+    BEQ skip_to_0EFC
+    INC source_spriteaddr_zp + 1
+    LDX #&61
+
 .loop_C0EF5
-    JSR sub_C0B84                                 ; 1BF5: 20 84 0B                                ..          :0EF5[4]
-    CPX #&79 ; 'y'                                ; 1BF8: E0 79                                  .y           :0EF8[4]
-    BNE loop_C0EF5                                ; 1BFA: D0 F9                                  ..           :0EFA[4]
-; &1BFC referenced 2 times by &0EE9, &0EEF
-.C0EFC
-    LDY zp_83                                     ; 1BFC: A4 83                                  ..           :0EFC[4]
-    LDA source_spriteaddr_zp                   ; 1BFE: A5 84                                  ..           :0EFE[4]
-    LSR A                                         ; 1C00: 4A                                     J            :0F00[4]
-    BCC C0F05                                     ; 1C01: 90 02                                  ..           :0F01[4]
-    ROR A                                         ; 1C03: 6A                                     j            :0F03[4]
-    INY                                           ; 1C04: C8                                     .            :0F04[4]
-; &1C05 referenced 1 time by &0F01
-.C0F05
-    AND (zp_90_current_x_coord),Y                 ; 1C05: 31 90                                  1.           :0F05[4]
-    BEQ C0F26                                     ; 1C07: F0 1D                                  ..           :0F07[4]
-    LDX #&0E                                      ; 1C09: A2 0E                                  ..           :0F09[4]
-; &1C0B referenced 1 time by &0F10
+    JSR sub_C0B84
+    CPX #&79
+    BNE loop_C0EF5
+
+.skip_to_0EFC
+    LDY zp_83
+    LDA source_spriteaddr_zp
+    LSR A
+    BCC skip_to_0F05
+    ROR A
+    INY
+
+.skip_to_0F05
+    AND (zp_90_current_x_coord),Y
+    BEQ skip_to_0F26
+    LDX #&0E
+
 .loop_C0F0B
-    JSR sub_C0B84                                 ; 1C0B: 20 84 0B                                ..          :0F0B[4]
-    CPX #&6E ; 'n'                                ; 1C0E: E0 6E                                  .n           :0F0E[4]
-    BNE loop_C0F0B                                ; 1C10: D0 F9                                  ..           :0F10[4]
-    LDX #&55 ; 'U'                                ; 1C12: A2 55                                  .U           :0F12[4]
-    LDA source_spriteaddr_zp + 1                   ; 1C14: A5 85                                  ..           :0F14[4]
-    ORA #8                                        ; 1C16: 09 08                                  ..           :0F16[4]
-    STA source_spriteaddr_zp + 1                   ; 1C18: 85 85                                  ..           :0F18[4]
-    LSR A                                         ; 1C1A: 4A                                     J            :0F1A[4]
-    BCC C0F20                                     ; 1C1B: 90 03                                  ..           :0F1B[4]
-    STX L06A1                                     ; 1C1D: 8E A1 06                               ...          :0F1D[4]
-; &1C20 referenced 1 time by &0F1B
-.C0F20
-    LSR A                                         ; 1C20: 4A                                     J            :0F20[4]
-    BCC C0F26                                     ; 1C21: 90 03                                  ..           :0F21[4]
-    STX L063B                                     ; 1C23: 8E 3B 06                               .;.          :0F23[4]
-; &1C26 referenced 2 times by &0F07, &0F21
-.C0F26
-    LDY zp_83                                     ; 1C26: A4 83                                  ..           :0F26[4]
-    LDA source_spriteaddr_zp                   ; 1C28: A5 84                                  ..           :0F28[4]
-    ASL A                                         ; 1C2A: 0A                                     .            :0F2A[4]
-    BCC C0F31                                     ; 1C2B: 90 04                                  ..           :0F2B[4]
-    ROL A                                         ; 1C2D: 2A                                     *            :0F2D[4]
-    DEY                                           ; 1C2E: 88                                     .            :0F2E[4]
-    BMI C0F52                                     ; 1C2F: 30 21                                  0!           :0F2F[4]
-; &1C31 referenced 1 time by &0F2B
-.C0F31
-    AND (zp_90_current_x_coord),Y                 ; 1C31: 31 90                                  1.           :0F31[4]
-    BEQ C0F52                                     ; 1C33: F0 1D                                  ..           :0F33[4]
-    LDX #&0C                                      ; 1C35: A2 0C                                  ..           :0F35[4]
-; &1C37 referenced 1 time by &0F3C
+    JSR sub_C0B84
+    CPX #&6E
+    BNE loop_C0F0B
+    LDX #&55
+    LDA source_spriteaddr_zp + 1
+    ORA #8
+    STA source_spriteaddr_zp + 1
+    LSR A
+    BCC skip_to_0F20
+    STX L06A1
+
+.skip_to_0F20
+    LSR A
+    BCC skip_to_0F26
+    STX L063B
+
+.skip_to_0F26
+    LDY zp_83
+    LDA source_spriteaddr_zp
+    ASL A
+    BCC skip_to_0F31
+    ROL A
+    DEY
+    BMI skip_to_0F52
+
+.skip_to_0F31
+    AND (zp_90_current_x_coord),Y
+    BEQ skip_to_0F52
+    LDX #&0C
+
 .loop_C0F37
-    JSR sub_C0B84                                 ; 1C37: 20 84 0B                                ..          :0F37[4]
-    CPX #&6C ; 'l'                                ; 1C3A: E0 6C                                  .l           :0F3A[4]
-    BNE loop_C0F37                                ; 1C3C: D0 F9                                  ..           :0F3C[4]
-    LDX #&AA                                      ; 1C3E: A2 AA                                  ..           :0F3E[4]
-    LDA source_spriteaddr_zp + 1                   ; 1C40: A5 85                                  ..           :0F40[4]
-    ORA #4                                        ; 1C42: 09 04                                  ..           :0F42[4]
-    STA source_spriteaddr_zp + 1                   ; 1C44: 85 85                                  ..           :0F44[4]
-    LSR A                                         ; 1C46: 4A                                     J            :0F46[4]
-    BCC C0F4C                                     ; 1C47: 90 03                                  ..           :0F47[4]
-    STX L069C                                     ; 1C49: 8E 9C 06                               ...          :0F49[4]
-; &1C4C referenced 1 time by &0F47
-.C0F4C
-    LSR A                                         ; 1C4C: 4A                                     J            :0F4C[4]
-    BCC C0F52                                     ; 1C4D: 90 03                                  ..           :0F4D[4]
-    STX L0636                                     ; 1C4F: 8E 36 06                               .6.          :0F4F[4]
-; &1C52 referenced 3 times by &0F2F, &0F33, &0F4D
-.C0F52
-    LDX L0092                                     ; 1C52: A6 92                                  ..           :0F52[4]
-    ASL source_spriteaddr_zp + 1                   ; 1C54: 06 85                                  ..           :0F54[4]
-    ASL source_spriteaddr_zp + 1                   ; 1C56: 06 85                                  ..           :0F56[4]
-    INC source_spriteaddr_zp + 1                   ; 1C58: E6 85                                  ..           :0F58[4]
-    LDA source_spriteaddr_zp + 1                   ; 1C5A: A5 85                                  ..           :0F5A[4]
-    STA realtime_maze_grid,X                      ; 1C5C: 9D 30 07                               .0.          :0F5C[4]
-    LDA dest_screenaddr_zp                     ; 1C5F: A5 80                                  ..           :0F5F[4]
-    STA L0088                                     ; 1C61: 85 88                                  ..           :0F61[4]
-    LDA dest_screenaddr_zp + 1                     ; 1C63: A5 81                                  ..           :0F63[4]
-    STA zp_89_possible_ball_x_coordinate          ; 1C65: 85 89                                  ..           :0F65[4]
-    LDX #0                                        ; 1C67: A2 00                                  ..           :0F67[4]
-    LDY zp_82                                     ; 1C69: A4 82                                  ..           :0F69[4]
-    LDA #&14                                      ; 1C6B: A9 14                                  ..           :0F6B[4]
-    STA source_spriteaddr_zp + 1                   ; 1C6D: 85 85                                  ..           :0F6D[4]
-; &1C6F referenced 1 time by &0F9E
-.C0F6F
-    LDA #6                                        ; 1C6F: A9 06                                  ..           :0F6F[4]
-    STA L0086                                     ; 1C71: 85 86                                  ..           :0F71[4]
+    JSR sub_C0B84
+    CPX #&6C
+    BNE loop_C0F37
+    LDX #&AA
+    LDA source_spriteaddr_zp + 1
+    ORA #4
+    STA source_spriteaddr_zp + 1
+    LSR A
+    BCC skip_to_0F4C
+    STX L069C
 
-; &1C73 referenced 1 time by &0F82
+.skip_to_0F4C
+    LSR A
+    BCC skip_to_0F52
+    STX L0636
+
+.skip_to_0F52
+    LDX L0092
+    ASL source_spriteaddr_zp + 1
+    ASL source_spriteaddr_zp + 1
+    INC source_spriteaddr_zp + 1
+    LDA source_spriteaddr_zp + 1
+    STA realtime_maze_grid,X
+    LDA dest_screenaddr_zp
+    STA L0088
+    LDA dest_screenaddr_zp + 1
+    STA zp_89_possible_ball_x_coordinate
+    LDX #0
+    LDY zp_82
+    LDA #&14
+    STA source_spriteaddr_zp + 1
+
+.skip_to_0F6F
+    LDA #6
+    STA L0086
+
 .loop_until_empty_space_is_plotted
-    LDA possible_current_tunnel_brick_map,X       ; 1C73: BD 30 06                               .0.          :0F73[4]
-    AND (L0088),Y                                 ; 1C76: 31 88                                  1.           :0F76[4]
-    STA (L0088),Y                                 ; 1C78: 91 88                                  ..           :0F78[4]
-    INX                                           ; 1C7A: E8                                     .            :0F7A[4]
-    TYA                                           ; 1C7B: 98                                     .            :0F7B[4]
-    CLC                                           ; 1C7C: 18                                     .            :0F7C[4]
-    ADC #8                                        ; 1C7D: 69 08                                  i.           :0F7D[4]
-    TAY                                           ; 1C7F: A8                                     .            :0F7F[4]
-    DEC L0086                                     ; 1C80: C6 86                                  ..           :0F80[4]
-    BNE loop_until_empty_space_is_plotted         ; 1C82: D0 EF                                  ..           :0F82[4]
-    TYA                                           ; 1C84: 98                                     .            :0F84[4]
-    SEC                                           ; 1C85: 38                                     8            :0F85[4]
-    SBC #&2F ; '/'                                ; 1C86: E9 2F                                  ./           :0F86[4]
-    TAY                                           ; 1C88: A8                                     .            :0F88[4]
-    CPY #8                                        ; 1C89: C0 08                                  ..           :0F89[4]
-    BNE C0F9C                                     ; 1C8B: D0 0F                                  ..           :0F8B[4]
-    LDY #0                                        ; 1C8D: A0 00                                  ..           :0F8D[4]
-    LDA L0088                                     ; 1C8F: A5 88                                  ..           :0F8F[4]
-    CLC                                           ; 1C91: 18                                     .            :0F91[4]
-    ADC # SCREEN_LINE_OFFSET MOD 256              ; 1C92: 69 80                                  i.           :0F92[4]
-    STA L0088                                     ; 1C94: 85 88                                  ..           :0F94[4]
-    LDA zp_89_possible_ball_x_coordinate          ; 1C96: A5 89                                  ..           :0F96[4]
-    ADC # SCREEN_LINE_OFFSET DIV 256              ; 1C98: 69 02                                  i.           :0F98[4]
-    STA zp_89_possible_ball_x_coordinate          ; 1C9A: 85 89                                  ..           :0F9A[4]
-; &1C9C referenced 1 time by &0F8B
-.C0F9C
-    DEC source_spriteaddr_zp + 1                   ; 1C9C: C6 85                                  ..           :0F9C[4]
-    BNE C0F6F                                     ; 1C9E: D0 CF                                  ..           :0F9E[4]
-; &1CA0 referenced 1 time by &0E8C
-.C0FA0
-    INC L0092                                     ; 1CA0: E6 92                                  ..           :0FA0[4]
-    LDA dest_screenaddr_zp                     ; 1CA2: A5 80                                  ..           :0FA2[4]
-    CLC                                           ; 1CA4: 18                                     .            :0FA4[4]
-    ADC #&28 ; '('                                ; 1CA5: 69 28                                  i(           :0FA5[4]
-    STA dest_screenaddr_zp                     ; 1CA7: 85 80                                  ..           :0FA7[4]
-    BCC C0FAD                                     ; 1CA9: 90 02                                  ..           :0FA9[4]
-    INC dest_screenaddr_zp + 1                     ; 1CAB: E6 81                                  ..           :0FAB[4]
-; &1CAD referenced 1 time by &0FA9
-.C0FAD
-    LSR source_spriteaddr_zp                   ; 1CAD: 46 84                                  F.           :0FAD[4]
-    BCC C0FB5                                     ; 1CAF: 90 04                                  ..           :0FAF[4]
-    ROR source_spriteaddr_zp                   ; 1CB1: 66 84                                  f.           :0FB1[4]
-    INC zp_83                                     ; 1CB3: E6 83                                  ..           :0FB3[4]
-; &1CB5 referenced 1 time by &0FAF
-.C0FB5
-    LDA L0092                                     ; 1CB5: A5 92                                  ..           :0FB5[4]
-    AND #&0F                                      ; 1CB7: 29 0F                                  ).           :0FB7[4]
-    CMP #&0C                                      ; 1CB9: C9 0C                                  ..           :0FB9[4]
-    BNE skip_end_of_maze_line                     ; 1CBB: D0 2A                                  .*           :0FBB[4]
-    LDA L0092                                     ; 1CBD: A5 92                                  ..           :0FBD[4]
-    CLC                                           ; 1CBF: 18                                     .            :0FBF[4]
-    ADC #4                                        ; 1CC0: 69 04                                  i.           :0FC0[4]
-    STA L0092                                     ; 1CC2: 85 92                                  ..           :0FC2[4]
-    INC zp_83                                     ; 1CC4: E6 83                                  ..           :0FC4[4]
-    LDA #&80                                      ; 1CC6: A9 80                                  ..           :0FC6[4]
-    STA source_spriteaddr_zp                   ; 1CC8: 85 84                                  ..           :0FC8[4]
-    LDA dest_screenaddr_zp                     ; 1CCA: A5 80                                  ..           :0FCA[4]
-    CLC                                           ; 1CCC: 18                                     .            :0FCC[4]
-    ADC #&20 ; ' '                                ; 1CCD: 69 20                                  i            :0FCD[4]
-    STA dest_screenaddr_zp                     ; 1CCF: 85 80                                  ..           :0FCF[4]
-    LDA dest_screenaddr_zp + 1                     ; 1CD1: A5 81                                  ..           :0FD1[4]
-    ADC #3                                        ; 1CD3: 69 03                                  i.           :0FD3[4]
-    STA dest_screenaddr_zp + 1                     ; 1CD5: 85 81                                  ..           :0FD5[4]
-    LDY zp_82                                     ; 1CD7: A4 82                                  ..           :0FD7[4]
-    JSR sub_increment_y_pos_and_recalc_screen_addr; 1CD9: 20 3C 1A                                <.          :0FD9[4]
-    JSR sub_increment_y_pos_and_recalc_screen_addr; 1CDC: 20 3C 1A                                <.          :0FDC[4]
-    STY zp_82                                     ; 1CDF: 84 82                                  ..           :0FDF[4]
-    LDY zp_83                                     ; 1CE1: A4 83                                  ..           :0FE1[4]
-    CPY #&1A                                      ; 1CE3: C0 1A                                  ..           :0FE3[4]
-    BEQ position_fruit_in_maze                    ; 1CE5: F0 03                                  ..           :0FE5[4]
+    LDA possible_current_tunnel_brick_map,X
+    AND (L0088),Y
+    STA (L0088),Y
+    INX
+    TYA
+    CLC
+    ADC #8
+    TAY
+    DEC L0086
+    BNE loop_until_empty_space_is_plotted
+    TYA
+    SEC
+    SBC #&2F
+    TAY
+    CPY #8
+    BNE skip_to_0F9C
+    LDY #0
+    LDA L0088
+    CLC
+    ADC # SCREEN_LINE_OFFSET MOD 256
+    STA L0088
+    LDA zp_89_possible_ball_x_coordinate
+    ADC # SCREEN_LINE_OFFSET DIV 256
+    STA zp_89_possible_ball_x_coordinate
 
-; &1CE7 referenced 1 time by &0FBB
+.skip_to_0F9C
+    DEC source_spriteaddr_zp + 1
+    BNE skip_to_0F6F
+
+.skip_to_0FA0
+    INC L0092
+    LDA dest_screenaddr_zp
+    CLC
+    ADC #&28
+    STA dest_screenaddr_zp
+    BCC skip_to_0FAD
+    INC dest_screenaddr_zp + 1
+
+.skip_to_0FAD
+    LSR source_spriteaddr_zp
+    BCC skip_to_0FB5
+    ROR source_spriteaddr_zp
+    INC zp_83
+
+.skip_to_0FB5
+    LDA L0092
+    AND #&0F
+    CMP #&0C
+    BNE skip_end_of_maze_line
+    LDA L0092
+    CLC
+    ADC #4
+    STA L0092
+    INC zp_83
+    LDA #&80
+    STA source_spriteaddr_zp
+    LDA dest_screenaddr_zp
+    CLC
+    ADC #&20
+    STA dest_screenaddr_zp
+    LDA dest_screenaddr_zp + 1
+    ADC #3
+    STA dest_screenaddr_zp + 1
+    LDY zp_82
+    JSR sub_increment_y_pos_and_recalc_screen_addr
+    JSR sub_increment_y_pos_and_recalc_screen_addr
+    STY zp_82
+    LDY zp_83
+    CPY #&1A
+    BEQ position_fruit_in_maze
+
 .skip_end_of_maze_line
-    JMP loop_possible_build_maze                  ; 1CE7: 4C 7D 0E                               L}.          :0FE7[4]
+    JMP loop_possible_build_maze
 
-; &1CEA referenced 1 time by &0FE5
 .position_fruit_in_maze
-    LDA (zp_90_current_x_coord),Y                 ; 1CEA: B1 90                                  ..           :0FEA[4]
-    STA L0092                                     ; 1CEC: 85 92                                  ..           :0FEC[4]
+    LDA (zp_90_current_x_coord),Y
+    STA L0092
 
-; &1CEE referenced 1 time by &1023
-.C0FEE
-    INY                                           ; 1CEE: C8                                     .            :0FEE[4]
-    TYA                                           ; 1CEF: 98                                     .            :0FEF[4]
-    PHA                                           ; 1CF0: 48                                     H            :0FF0[4]
-    LDA (zp_90_current_x_coord),Y                 ; 1CF1: B1 90                                  ..           :0FF1[4]
-    PHA                                           ; 1CF3: 48                                     H            :0FF3[4]
-    AND #&F0                                      ; 1CF4: 29 F0                                  ).           :0FF4[4]
-    LSR A                                         ; 1CF6: 4A                                     J            :0FF6[4]
-    LSR A                                         ; 1CF7: 4A                                     J            :0FF7[4]
-    STA zp_93_current_y_coord                     ; 1CF8: 85 93                                  ..           :0FF8[4]
-    LSR A                                         ; 1CFA: 4A                                     J            :0FFA[4]
-    LSR A                                         ; 1CFB: 4A                                     J            :0FFB[4]
-    STA L0094                                     ; 1CFC: 85 94                                  ..           :0FFC[4]
-    ADC zp_93_current_y_coord                     ; 1CFE: 65 93                                  e.           :0FFE[4]
-    ADC #&0A                                      ; 1D00: 69 0A                                  i.           :1000[4]
-    TAX                                           ; 1D02: AA                                     .            :1002[4]
-    PLA                                           ; 1D03: 68                                     h            :1003[4]
-    AND #&0F                                      ; 1D04: 29 0F                                  ).           :1004[4]
-    ASL A                                         ; 1D06: 0A                                     .            :1006[4]
-    STA zp_93_current_y_coord                     ; 1D07: 85 93                                  ..           :1007[4]
-    ASL A                                         ; 1D09: 0A                                     .            :1009[4]
-    ASL A                                         ; 1D0A: 0A                                     .            :100A[4]
-    ASL A                                         ; 1D0B: 0A                                     .            :100B[4]
-    ORA L0094                                     ; 1D0C: 05 94                                  ..           :100C[4]
-    STA L0094                                     ; 1D0E: 85 94                                  ..           :100E[4]
-    LDA zp_93_current_y_coord                     ; 1D10: A5 93                                  ..           :1010[4]
-    ASL A                                         ; 1D12: 0A                                     .            :1012[4]
-    ASL A                                         ; 1D13: 0A                                     .            :1013[4]
-    ASL A                                         ; 1D14: 0A                                     .            :1014[4]
-    ADC zp_93_current_y_coord                     ; 1D15: 65 93                                  e.           :1015[4]
-    ADC #&15                                      ; 1D17: 69 15                                  i.           :1017[4]
-    CPY L0092                                     ; 1D19: C4 92                                  ..           :1019[4]
-    TAY                                           ; 1D1B: A8                                     .            :101B[4]
-    JSR print_cherry_group                        ; 1D1C: 20 1B 27                                .'          :101C[4]
-    PLA                                           ; 1D1F: 68                                     h            :101F[4]
-    TAY                                           ; 1D20: A8                                     .            :1020[4]
-    CPY #&1F                                      ; 1D21: C0 1F                                  ..           :1021[4]
-    BNE C0FEE                                     ; 1D23: D0 C9                                  ..           :1023[4]
-    JSR sub_C1A6C                                 ; 1D25: 20 6C 1A                                l.          :1025[4]
-    JSR sub_C26E8                                 ; 1D28: 20 E8 26                                .&          :1028[4]
-    LDA #6                                        ; 1D2B: A9 06                                  ..           :102B[4]
-    STA number_of_apples_on_screen_zp             ; 1D2D: 85 09                                  ..           :102D[4]
-    STA zp_90_current_x_coord                     ; 1D2F: 85 90                                  ..           :102F[4]
-; &1D31 referenced 3 times by &106A, &106F, &108A
-.C1031
-    JSR sub_C25E5                                 ; 1D31: 20 E5 25                                .%          :1031[4]
-; &1D34 referenced 1 time by &1037
+.skip_to_0FEE
+    INY
+    TYA
+    PHA
+    LDA (zp_90_current_x_coord),Y
+    PHA
+    AND #&F0
+    LSR A
+    LSR A
+    STA zp_93_current_y_coord
+    LSR A
+    LSR A
+    STA L0094
+    ADC zp_93_current_y_coord
+    ADC #&0A
+    TAX
+    PLA
+    AND #&0F
+    ASL A
+    STA zp_93_current_y_coord
+    ASL A
+    ASL A
+    ASL A
+    ORA L0094
+    STA L0094
+    LDA zp_93_current_y_coord
+    ASL A
+    ASL A
+    ASL A
+    ADC zp_93_current_y_coord
+    ADC #&15
+    CPY L0092
+    TAY
+    JSR print_cherry_group
+    PLA
+    TAY
+    CPY #&1F
+    BNE skip_to_0FEE
+    JSR sub_C1A6C
+    JSR sub_C26E8
+    LDA #6
+    STA number_of_apples_on_screen_zp
+    STA zp_90_current_x_coord
+
+.skip_to_1031
+    JSR sub_C25E5
+
 .loop_C1034
-    SEC                                           ; 1D34: 38                                     8            :1034[4]
-    SBC #&0A                                      ; 1D35: E9 0A                                  ..           :1035[4]
-    BCS loop_C1034                                ; 1D37: B0 FB                                  ..           :1037[4]
-    ADC #&0B                                      ; 1D39: 69 0B                                  i.           :1039[4]
-    PHA                                           ; 1D3B: 48                                     H            :103B[4]
-    STA L0091                                     ; 1D3C: 85 91                                  ..           :103C[4]
-    ASL A                                         ; 1D3E: 0A                                     .            :103E[4]
-    ASL A                                         ; 1D3F: 0A                                     .            :103F[4]
-    ADC L0091                                     ; 1D40: 65 91                                  e.           :1040[4]
-    ADC #&0A                                      ; 1D42: 69 0A                                  i.           :1042[4]
-    ASL A                                         ; 1D44: 0A                                     .            :1044[4]
-    LDY zp_90_current_x_coord                     ; 1D45: A4 90                                  ..           :1045[4]
-    STA apple_x_coordinate,Y                      ; 1D47: 99 AF 08                               ...          :1047[4]
-    TAX                                           ; 1D4A: AA                                     .            :104A[4]
-    LDA #0                                        ; 1D4B: A9 00                                  ..           :104B[4]
-    STA apple_status_data_minus_1,Y               ; 1D4D: 99 1F 06                               ...          :104D[4]
-    JSR sub_C25E5                                 ; 1D50: 20 E5 25                                .%          :1050[4]
+    SEC
+    SBC #&0A
+    BCS loop_C1034
+    ADC #&0B
+    PHA
+    STA L0091
+    ASL A
+    ASL A
+    ADC L0091
+    ADC #&0A
+    ASL A
+    LDY zp_90_current_x_coord
+    STA apple_x_coordinate,Y
+    TAX
+    LDA #0
+    STA apple_status_data_minus_1,Y
+    JSR sub_C25E5
 
-; &1D53 referenced 1 time by &1056
 .loop_C1053
-    SEC                                           ; 1D53: 38                                     8            :1053[4]
-    SBC #&0B                                      ; 1D54: E9 0B                                  ..           :1054[4]
-    BCS loop_C1053                                ; 1D56: B0 FB                                  ..           :1056[4]
-    ADC #&0B                                      ; 1D58: 69 0B                                  i.           :1058[4]
-    ASL A                                         ; 1D5A: 0A                                     .            :105A[4]
-    STA L0091                                     ; 1D5B: 85 91                                  ..           :105B[4]
-    ASL A                                         ; 1D5D: 0A                                     .            :105D[4]
-    ASL A                                         ; 1D5E: 0A                                     .            :105E[4]
-    ASL A                                         ; 1D5F: 0A                                     .            :105F[4]
-    STA L0092                                     ; 1D60: 85 92                                  ..           :1060[4]
-    PLA                                           ; 1D62: 68                                     h            :1062[4]
-    ORA L0092                                     ; 1D63: 05 92                                  ..           :1063[4]
-    TAY                                           ; 1D65: A8                                     .            :1065[4]
-    LDA L0740,Y                                   ; 1D66: B9 40 07                               .@.          :1066[4]
-    LSR A                                         ; 1D69: 4A                                     J            :1069[4]
-    BCS C1031                                     ; 1D6A: B0 C5                                  ..           :106A[4]
-    LDA realtime_maze_grid,Y                      ; 1D6C: B9 30 07                               .0.          :106C[4]
-    BNE C1031                                     ; 1D6F: D0 C0                                  ..           :106F[4]
-    ORA #&80                                      ; 1D71: 09 80                                  ..           :1071[4]
-    STA realtime_maze_grid,Y                      ; 1D73: 99 30 07                               .0.          :1073[4]
-    LDA L0091                                     ; 1D76: A5 91                                  ..           :1076[4]
-    ASL A                                         ; 1D78: 0A                                     .            :1078[4]
-    ASL A                                         ; 1D79: 0A                                     .            :1079[4]
-    ASL A                                         ; 1D7A: 0A                                     .            :107A[4]
-    ADC L0091                                     ; 1D7B: 65 91                                  e.           :107B[4]
-    ADC #&15                                      ; 1D7D: 69 15                                  i.           :107D[4]
-    LDY zp_90_current_x_coord                     ; 1D7F: A4 90                                  ..           :107F[4]
-    STA game_pallet_data_4_or_apple_y_coord_minus_1,Y; 1D81: 99 0F 06                               ...          :1081[4]
-    TAY                                           ; 1D84: A8                                     .            :1084[4]
-    JSR write_apple_to_screen_uncorrected         ; 1D85: 20 08 1E                                ..          :1085[4]
-    DEC zp_90_current_x_coord                     ; 1D88: C6 90                                  ..           :1088[4]
-    BNE C1031                                     ; 1D8A: D0 A5                                  ..           :108A[4]
+    SEC
+    SBC #&0B
+    BCS loop_C1053
+    ADC #&0B
+    ASL A
+    STA L0091
+    ASL A
+    ASL A
+    ASL A
+    STA L0092
+    PLA
+    ORA L0092
+    TAY
+    LDA L0740,Y
+    LSR A
+    BCS skip_to_1031
+    LDA realtime_maze_grid,Y
+    BNE skip_to_1031
+    ORA #&80
+    STA realtime_maze_grid,Y
+    LDA L0091
+    ASL A
+    ASL A
+    ASL A
+    ADC L0091
+    ADC #&15
+    LDY zp_90_current_x_coord
+    STA game_pallet_data_4_or_apple_y_coord_minus_1,Y
+    TAY
+    JSR write_apple_to_screen_uncorrected
+    DEC zp_90_current_x_coord
+    BNE skip_to_1031
 
-; &1D8C referenced 1 time by &1248
 .initial_write_of_central_base_to_screen
-    LDA #7                                        ; 1D8C: A9 07                                  ..           :108C[4]   ; Sprite 7 to write (center_base)
-    JSR write_sprite_at_central_base              ; 1D8E: 20 52 0A                                R.          :108E[4]
-    LDX #3                                        ; 1D91: A2 03                                  ..           :1091[4]
-    LDA #0                                        ; 1D93: A9 00                                  ..           :1093[4]
+    LDA #7
+    JSR write_sprite_at_central_base
+    LDX #3
+    LDA #0
 
 ; &1D95 referenced 1 time by &1098
 .loop_decrement_three_unknown_counters
@@ -1017,7 +1018,7 @@ ENDIF
 
 ; &1ECF referenced 1 time by &11C6
 .lose_a_life
-    DEC zp_24_lives_remaining                     ; 1ECF: C6 24                                  .$           :11CF[4]
+    DEC lives_remaining_zp                     ; 1ECF: C6 24                                  .$           :11CF[4]
     BPL still_have_lives                          ; 1ED1: 10 03                                  ..           :11D1[4]
     JMP game_over_routine                         ; 1ED3: 4C 10 16                               L..          :11D3[4]
 
@@ -1090,7 +1091,7 @@ ENDIF
 .C1229
     LDA number_of_normal_monsters_remaining_minus_1; 1F29: A5 1D                                  ..           :1229[4]
     STA remaining_monsters_to_spawn_minus_1_zp       ; 1F2B: 85 14                                  ..           :122B[4]
-    LDA zp_24_lives_remaining                     ; 1F2D: A5 24                                  .$           :122D[4]
+    LDA lives_remaining_zp                     ; 1F2D: A5 24                                  .$           :122D[4]
     ASL A                                         ; 1F2F: 0A                                     .            :122F[4]
     STA dest_screenaddr_zp                     ; 1F30: 85 80                                  ..           :1230[4]
     ASL A                                         ; 1F32: 0A                                     .            :1232[4]
@@ -1207,12 +1208,12 @@ ENDIF
 .loop_unknown_sound_loop
     LDX number_of_continuous_cherries_consumed_zp
     LDA &40,X
-    TAX
-    LDA #1                                        ; Prepare sound call equivalent to
-    LDY #2                                        ; SOUND ? <A>, <X>, <Y>
-    JSR compile_sound_from_AXY_data               ; SOUND ?,1, <cherry number pitch>,2
+    TAX                                           ; Pitch = Pitch table located at &40 + (number of number_of_continuous_cherries_consumed_zp)
+    LDA #1                                        ; Prepare sound call equivalent to SOUND ? <A>, <X>, <Y>
+    LDY #2                                        ; 
+    JSR compile_sound_from_AXY_data               ; SOUND (what is in &70), 1, <cherry number pitch>,2
     LDA #1
-    STA zp_70_sound_channel
+    STA zp_70_sound_channel                       ; Sound channel set to 1.
     DEC dest_screenaddr_zp
     BNE loop_unknown_sound_loop
     LDA #&11
@@ -1685,7 +1686,7 @@ ENDIF
     CMP #&27 ; '''                                ; 228E: C9 27                                  .'           :158E[4]
     BNE epa_loop_fired_ball_in_transit                ; 2290: D0 DE                                  ..           :1590[4]
     JSR possible_update_ball_if_exists            ; 2292: 20 D7 26                                .&          :1592[4]
-    LDA zp_24_lives_remaining                     ; 2295: A5 24                                  .$           :1595[4]
+    LDA lives_remaining_zp                     ; 2295: A5 24                                  .$           :1595[4]
     ASL A                                         ; 2297: 0A                                     .            :1597[4]
     STA dest_screenaddr_zp                     ; 2298: 85 80                                  ..           :1598[4]
     ASL A                                         ; 229A: 0A                                     .            :159A[4]
@@ -1720,7 +1721,7 @@ ENDIF
     STA extra_bitmap                              ; 22CE: 85 1F                                  ..           :15CE[4]
     JSR write_mr_ee_right                         ; 22D0: 20 58 0A                                X.          :15D0[4]
     JSR sub_possible_fire_ball_then_in_motion_routine; 22D3: 20 95 26                                .&          :15D3[4]
-    INC zp_24_lives_remaining                     ; 22D6: E6 24                                  .$           :15D6[4]
+    INC lives_remaining_zp                     ; 22D6: E6 24                                  .$           :15D6[4]
     LDA #&A0                                      ; 22D8: A9 A0                                  ..           :15D8[4]
 .epa_sub_C15DA
     JMP delay_routine                             ; 22DA: 4C 40 0A                               L@.          :15DA[4]
@@ -2511,7 +2512,7 @@ code_to_relocate_1900 = sub_C18FF+1
     JSR oswrch                                    ; 278D: 20 EE FF                                ..          :1A8D[4]   ; Write character
     JSR print_score_to_screen                     ; 2790: 20 CB 0B                                ..          :1A90[4]
     LDY #&ED                                      ; 2793: A0 ED                                  ..           :1A93[4]
-    LDX zp_24_lives_remaining                     ; 2795: A6 24                                  .$           :1A95[4]
+    LDX lives_remaining_zp                     ; 2795: A6 24                                  .$           :1A95[4]
     BEQ no_more_mr_ee_lives_to_print              ; 2797: F0 11                                  ..           :1A97[4]
 ; &2799 referenced 1 time by &1AA8
 .loop_print_mr_ee_remaining_lives_on_left
@@ -2842,10 +2843,11 @@ code_to_relocate_1900 = sub_C18FF+1
     BNE C1C7F                                     ; 2970: D0 0D                                  ..           :1C70[4]
     TYA                                           ; 2972: 98                                     .            :1C72[4]
     PHA                                           ; 2973: 48                                     H            :1C73[4]
-    LDA #2                                        ; 2974: A9 02                                  ..           :1C74[4]
-    LDX #&BE                                      ; 2976: A2 BE                                  ..           :1C76[4]
-    LDY #&24 ; '$'                                ; 2978: A0 24                                  .$           :1C78[4]
-    JSR compile_sound_from_AXY_data               ; 297A: 20 9C 0B                                ..          :1C7A[4]
+    LDA #2                                        ; Prepare sound call equivalent to SOUND ? <A>, <X>, <Y> A = Sound amplitude?
+    LDX #&BE                                      ; X = Sound pitch
+    LDY #&24                                      ; Y = Sound duration (DM
+    JSR compile_sound_from_AXY_data               ; SOUND (what is in &70), 2, &BE, 36
+
     PLA                                           ; 297D: 68                                     h            :1C7D[4]
     TAY                                           ; 297E: A8                                     .            :1C7E[4]
 ; &297F referenced 1 time by &1C70
@@ -5882,35 +5884,36 @@ relocated_data_A00 = sub_C09FF+1
     JMP restore_sprite_routine_code_to_default    ; 0B7A: 4C 1E 0B   L..
 
 .extra_plot_for_top_screen_letter_sprite
-    AND &97                                       ; 0B7D: 25 97
-    EOR (&80),Y                                   ; 0B7F: 51 80
-    STA (&80),Y                                   ; 0B81: 91 80 
-    RTS                                           ; 0B83: 60 
+    AND &97
+    EOR (&80),Y
+    STA (&80),Y
+    RTS
 
 ; &4284 referenced 5 times by &0EA4, &0EDC, &0EF5, &0F0B, &0F37
 .sub_C0B84
-    LDA #0                                        ; 4284: A9 00                                  ..           :0B84[1]
-    STA possible_current_tunnel_brick_map,X       ; 4286: 9D 30 06                               .0.          :0B86[1]
-    STA L0631,X                                   ; 4289: 9D 31 06                               .1.          :0B89[1]
-    STA L0632,X                                   ; 428C: 9D 32 06                               .2.          :0B8C[1]
-    STA L0633,X                                   ; 428F: 9D 33 06                               .3.          :0B8F[1]
-    TXA                                           ; 4292: 8A                                     .            :0B92[1]
-    CLC                                           ; 4293: 18                                     .            :0B93[1]
-    ADC #6                                        ; 4294: 69 06                                  i.           :0B94[1]
-    TAX                                           ; 4296: AA                                     .            :0B96[1]
-; &4297 referenced 1 time by &0BA8
+    LDA #0
+    STA possible_current_tunnel_brick_map,X
+    STA L0631,X
+    STA L0632,X
+    STA L0633,X
+    TXA
+    CLC
+    ADC #6
+    TAX
+
 .finish_subroutine
-    RTS                                           ; 4297: 60                                     `            :0B97[1]
+    RTS
 
 ; ***************************************************************************************
 ; Plays a pre-compiled OSWORD sound block at &78-&7F if sound is enabled.
 ; 
 ; On Entry:
 ;     A: (Unused)
-; &4298 referenced 8 times by &0975, &0980, &1196, &119E, &11A7, &11AF, &12B8, &12C1
+
 .play_precompile_sound_block_at_zp_78
-    LDX #&78 ; 'x'                                ; 4298: A2 78                                  .x           :0B98[1]
-    BNE skip_other_sound_routine                  ; 429A: D0 08                                  ..           :0B9A[1]
+    LDX #&78
+    BNE skip_other_sound_routine
+
 ; ***************************************************************************************
 ; Creates a OSWORD sound block at &70-&77 and makes the OSWORD sound call if enabled.
 ; Note Channel is already preselected in &70-&71 prior to the subroutine call
@@ -5919,79 +5922,82 @@ relocated_data_A00 = sub_C09FF+1
 ;     A: Sound Amplitude
 ;     X: Sound Pitch
 ;     Y: Sound Duration
-; &429C referenced 4 times by &12F3, &1C7A, &1CE6, &25BB
+
 .compile_sound_from_AXY_data
-    STA zp_72_sound_amplitude                     ; 429C: 85 72                                  .r           :0B9C[1]
-    STX zp_74_sound_pitch                         ; 429E: 86 74                                  .t           :0B9E[1]
-    STY zp_76_sound_duration                      ; 42A0: 84 76                                  .v           :0BA0[1]
-    LDX #&70 ; 'p'                                ; 42A2: A2 70                                  .p           :0BA2[1]
-; &42A4 referenced 1 time by &0B9A
+                                        ; &70 = Channel.
+    STA zp_72_sound_amplitude           ; &72 = sound amplitude
+    STX zp_74_sound_pitch               ; &74 = sound pitch
+    STY zp_76_sound_duration            ; &76 = sound duration
+    LDX #&70
+
 .skip_other_sound_routine
-    LDY #0                                        ; 42A4: A0 00                                  ..           :0BA4[1]
-; flag either containes 7 = Sound on and OSWORD 7, or 0 = skip osword command
-; &42A6 referenced 1 time by &1743
+    LDY #0
+
 .play_sound_if_enabled
-    LDA sound_on_off_flag_zp                        ; 42A6: A5 0A                                  ..           :0BA6[1]
-    BEQ finish_subroutine                         ; 42A8: F0 ED                                  ..           :0BA8[1]
-    JMP osword                                    ; 42AA: 4C F1 FF                               L..          :0BAA[1]
+    LDA sound_on_off_flag_zp            ; flag either containes 7 = Sound on and OSWORD 7, or 0 = skip osword command
+    BEQ finish_subroutine               ; Essentially the RTS
+    JMP osword                          ; JMP not JSR = Call osword and then RTS
 
 ; ***************************************************************************************
 ; Increments the player score value.
 ;
 ; This routine can increment the score value by 0-9999.  The score is stored as binary
 ; coded decimal (BCD).  The increment value is also in BCD but it's value is split into
-; the X and A registers. X stored the most significant BCX value (hundred units), A is 
+; the X and A registers. X stored the most significant BCD value (hundred units), A is 
 ; the least significant value (0-100).
 ;
 ; There is also a mystery 'strange_unused_score' value that is increments but I have
-; not understood what this does yet.
+; not understood what this does yet (possibly used to add an element of apparent 
+; randomness to monster behaviour).
 ; 
 ; On Entry:
 ;     A: LSB BCD value to increment store by (1-100)
 ;     X: MSB BCD value to increment score by (multiples of 100 from 100 to 9000)
 ;     Y: Not used
-; &42AD referenced 2 times by &131D, &260A
+
 .increment_score
-    SED                                           ; 42AD: F8        .            :0BAD[1] ; Set BCD flag.
-    PHA                                           ; 42AE: 48        H            :0BAE[1] ; Push accumulator value to stack
-    CLC                                           ; 42AF: 18        .            :0BAF[1] ; Clear carry, ready for below addition.
-    ADC score_zp                                     ; 42B0: 65 05  e.           :0BB0[1] 
-    STA score_zp                                     ; 42B2: 85 05  ..           :0BB2[1]
-    TXA                                           ; 42B4: 8A        .            :0BB4[1]
-    ADC score_zp+1                                   ; 42B5: 65 06  e.           :0BB5[1]
-    STA score_zp+1                                   ; 42B7: 85 06  ..           :0BB7[1]
-    LDA score_zp+2                                   ; 42B9: A5 07  ..           :0BB9[1]
-    ADC #0                                        ; 42BB: 69 00     i.           :0BBB[1]
-    STA score_zp+2                                   ; 42BD: 85 07  ..           :0BBD[1]
-    PLA                                           ; 42BF: 68        h            :0BBF[1] ; Pop accumulator value off of stack (orig value when entering)
-    CLC                                           ; 42C0: 18        .            :0BC0[1] ; Carry clear, ready for  below addition.
-    ADC strange_unused_score                      ; 42C1: 65 28     e(           :0BC1[1] ; Perform addition again on strange unused score
-    STA strange_unused_score                      ; 42C3: 85 28     .(           :0BC3[1]
-    TXA                                           ; 42C5: 8A        .            :0BC5[1]
-    ADC strange_unused_score+1                    ; 42C6: 65 29     e)           :0BC6[1]; But only for first four digits
-    STA strange_unused_score+1                    ; 42C8: 85 29     .)           :0BC8[1] 
-    CLD                                           ; 42CA: D8        .            :0BCA[1] ; Clear BCD flags, back to normal 8-bit calculations.
+    SED                                           ; Set BCD flag.
+    PHA                                           ; Push accumulator value to stack
+    CLC                                           ; Clear carry, ready for below addition.
+    ADC score_zp
+    STA score_zp
+    TXA
+    ADC score_zp+1
+    STA score_zp+1
+    LDA score_zp+2
+    ADC #0
+    STA score_zp+2
+    PLA                                           ; Pop accumulator value off of stack (orig value when entering)
+    CLC                                           ; Carry clear, ready for  below addition.
+    ADC strange_unused_score                      ; Perform addition again on strange unused score
+    STA strange_unused_score
+    TXA
+    ADC strange_unused_score+1                    ; But only for first four digits
+    STA strange_unused_score+1
+    CLD                                           ; Clear BCD flags, back to normal 8-bit calculations.
+
 ; ***************************************************************************************
 ; Subroutine : print_score_to_screen
 ; 
 ; Does what it says, positions the test cursor and prints the score to the screen using
 ; a number of OSWRCH calls.
+;
 ; On Entry:
 ;     A: Not used?
 ;     X: Not used?
 ;     Y: Not used?
-; &42CB referenced 1 time by &1A90
+
 .print_score_to_screen
-    LDA #&1E                                      ; 42CB: A9 1E        ..          :0BCB[1]   ; Move text cursor to top left of screen
-    JSR oswrch                                    ; 42CD: 20 EE FF     ..          :0BCD[1]   ; Write character 30
-    JSR osnewl                                    ; 42D0: 20 E7 FF     ..          :0BD0[1]   ; Write newline, text cursor now on line one and in position to output the score.
-    LDA #0                                        ; 42D3: A9 00        ..          :0BD3[1]   ; &82 contains 0?
-    STA zp_82                                     ; 42D5: 85 82        ..          :0BD5[1]
-    LDA score_zp+2                                ; 42D7: A5 07        ..          :0BD7[1]   ; Print first two digits of score ()
-    JSR byte_to_2_digit_score                     ; 42D9: 20 E3 0B     ..          :0BD9[1]
-    LDA score_zp+1                                ; 42DC: A5 06        ..          :0BDC[1]   ; Print second two digits of score
-    JSR byte_to_2_digit_score                     ; 42DE: 20 E3 0B     ..          :0BDE[1]
-    LDA score_zp                                  ; 42E1: A5 05        ..          :0BE1[1]   ; Print final two digits of score
+    LDA #&1E                                      ; Move text cursor to top left of screen
+    JSR oswrch                                    ; Write character 30
+    JSR osnewl                                    ; Write newline, text cursor now on line one and in position to output the score.
+    LDA #0                                        ; &82 contains 0?
+    STA zp_82
+    LDA score_zp+2                                ; Print first two digits of score
+    JSR byte_to_2_digit_score
+    LDA score_zp+1                                ; Print second two digits of score
+    JSR byte_to_2_digit_score
+    LDA score_zp                                  ; Print final two digits of score
 
 ; ***************************************************************************************
 ; Subroutine : byte_to_2_digit_score
@@ -6004,47 +6010,49 @@ relocated_data_A00 = sub_C09FF+1
 ;     X: Not used
 ;     Y: Not used
 
-; &42E3 referenced 2 times by &0BD9, &0BDE
+
 .byte_to_2_digit_score
-    PHA                                           ; 0BE3: 48          H   ; Push accumulator value to stack 
-    LSR A                                         ; 0BE4: 4A          J   ; Get the most significant digit value by shifting it from high nibble to low nibble
-    LSR A                                         ; 0BE5: 4A          J   
-    LSR A                                         ; 0BE6: 4A          J   
-    LSR A                                         ; 0BE7: 4A          J
-    JSR print_digit_or_move_cursor                ; 0BE8: 20 EE 0B    ..  ; Call digit printing routine
-    PLA                                           ; 0BEB: 68          h   ; Get original accumulator value off of the stack
-    AND #&0F                                      ; 0BEC: 29 0F       ).  ; Now remove most significant digit value, leaving least significant digit in low nibble
-; &42EE referenced 1 time by &0BE8
+    PHA                                           ; Push accumulator value to stack 
+    LSR A                                         ; Get the most significant digit value by shifting it from high nibble to low nibble
+    LSR A
+    LSR A
+    LSR A
+    JSR print_digit_or_move_cursor                ; Call digit printing routine
+    PLA                                           ; Get original accumulator value off of the stack
+    AND #&0F                                      ; Now remove most significant digit value, leaving least significant digit in low nibble
+
 .print_digit_or_move_cursor
-    BNE print_digit                               ; 0BEE: D0 08       ..  ; If A != 0 then we can print the print_digit
-    LDX zp_82                                     ; 0BF0: A6 82       ..  ; Load &82 value
-    BNE print_digit                               ; 0BF2: D0 04       ..  ; If &82 is not 0 then we can print the digit
-    LDA #9                                        ; 0BF4: A9 09       ..  ; If we get here them this means we haven't begun to show a score value
-    BNE move_cursor_right                         ; 0BF6: D0 04       ..  ; so just move cursor right instead (effectively printing a space)
+    BNE print_digit                               ; If A != 0 then we can print the print_digit
+    LDX zp_82                                     ; Load &82 value
+    BNE print_digit                               ; If &82 is not 0 then we can print the digit
+    LDA #9                                        ; If we get here them this means we haven't begun to show a score value
+    BNE move_cursor_right                         ; so just move cursor right instead (effectively printing a space)
 ; &42F8 referenced 2 times by &0BEE, &0BF2
 .print_digit
-    INC zp_82                                     ; 0BF8: E6 82       ..  ; We have a digit to print.  Add ASCII '0' to it so that it will
-    ORA #&30 ; '0'                                ; 0BFA: 09 30       .0  ; have the correct ASCII value and print it.
+    INC zp_82                                     ; We have a digit to print.  Add ASCII '0' to it so that it will
+    ORA #&30 ; '0'                                ; have the correct ASCII value and print it.
 ; &42FC referenced 1 time by &0BF6
 .move_cursor_right
-    JMP oswrch                                    ; 0BFC: 4C EE FF    L.. ; Write character (either the score digit, or move cursor right depending on the code path)
+    JMP oswrch                                    ; Write character (either the score digit, or move cursor right depending on the code path)
 
-    EQUB &3A                                      ; 0BFF: 3A          :   ; This byte appears to be unused.
+    EQUB &3A                                      ; This byte appears to be unused.
+
 .reloc_0900_end
 
 ORG &4300
+
 ; Main entry point that relocates the file so...
 .relocation_code_begin
 .entry_point_4300
-    LDA #osbyte_read_write_escape_break_effect    ; 4300: A9 C8       ..
-    STA L801B                                     ; 4302: 8D 1B 80    ...
-    LDX #2                                        ; 4305: A2 02       ..
-    JSR osbyte                                    ; 4307: 20 F4 FF    ..   *FX200,2 - disable escape and clear memory on break; Read/Write ESCAPE+BREAK effects
-    LDA #osbyte_disable_event                     ; 430A: A9 0D       ..
-    LDX #event_start_of_vertical_sync             ; 430C: A2 04       ..
-    JSR osbyte                                    ; 430E: 20 F4 FF    ..   Disable 'Start of vertical sync' event (X=4)
-    LDA #osbyte_tape                              ; 4311: A9 8C       ..
-    JSR osbyte                                    ; 4313: 20 F4 FF    ..   Select TAPE filing system
+    LDA #osbyte_read_write_escape_break_effect
+    STA L801B
+    LDX #2
+    JSR osbyte                                    ; *FX200,2 - disable escape and clear memory on break; Read/Write ESCAPE+BREAK effects
+    LDA #osbyte_disable_event
+    LDX #event_start_of_vertical_sync
+    JSR osbyte                                    ; Disable 'Start of vertical sync' event (X=4)
+    LDA #osbyte_tape
+    JSR osbyte                                    ; Select TAPE filing system
 
     ; Set up &80-&81 with main code relocation destination address &C00
     ; And &82-&83 with main code relocation source address &1900
@@ -6065,23 +6073,21 @@ ORG &4300
 ; &3D00-&3FFF to &400-&6FF
 ; &4000-&42FF to &900-&BFF
 
-; &4326 referenced 1 time by &434B
-
 .loop_relocate_data
-    LDA data_to_relocate_4000,Y                   ; 4326: B9 00 40                               ..@
-    STA run_music_and_pause_waiting_for_timer_interrupt_900,Y; 4329: 99 00 09                               ...
-    LDA data_to_relocate_4100,Y                   ; 432C: B9 00 41                               ..A
-    STA relocated_data_A00,Y                      ; 432F: 99 00 0A                               ...
-    LDA data_to_relocate_4200,Y                   ; 4332: B9 00 42                               ..B
-    STA relocated_data_B00,Y                      ; 4335: 99 00 0B                               ...
-    LDA data_to_relocate_3D00,Y                   ; 4338: B9 00 3D                               ..=
-    STA relocated_data_400,Y                      ; 433B: 99 00 04                               ...
-    LDA data_to_relocate_3E00,Y                   ; 433E: B9 00 3E                               ..>
-    STA relocated_data_500,Y                      ; 4341: 99 00 05                               ...
-    LDA data_to_relocate_3F00,Y                   ; 4344: B9 00 3F                               ..?
-    STA relocated_data_600,Y                      ; 4347: 99 00 06                               ...
-    DEY                                           ; 434A: 88                                     .
-    BNE loop_relocate_data                        ; 434B: D0 D9                                  ..
+    LDA data_to_relocate_4000,Y
+    STA run_music_and_pause_waiting_for_timer_interrupt_900,Y;
+    LDA data_to_relocate_4100,Y
+    STA relocated_data_A00,Y
+    LDA data_to_relocate_4200,Y
+    STA relocated_data_B00,Y
+    LDA data_to_relocate_3D00,Y
+    STA relocated_data_400,Y
+    LDA data_to_relocate_3E00,Y
+    STA relocated_data_500,Y
+    LDA data_to_relocate_3F00,Y
+    STA relocated_data_600,Y
+    DEY
+    BNE loop_relocate_data
 
 
 ; This loop relocates data from...
@@ -6091,41 +6097,42 @@ ORG &4300
 .loop_relocate_more_data
     LDA (zp_82),Y                                 ; 434D: B1 82                                  ..
     STA (dest_screenaddr_zp),Y                 ; 434F: 91 80                                  ..
-    DEY                                           ; 4351: 88                                     .
-    BNE loop_relocate_more_data                   ; 4352: D0 F9                                  ..
-    INC dest_screenaddr_zp + 1                     ; 4354: E6 81                                  ..
-    INC zp_83                                     ; 4356: E6 83                                  ..
-    DEX                                           ; 4358: CA                                     .
-    BNE loop_relocate_more_data                   ; 4359: D0 F2                                  ..
-    LDX #7                                        ; 435B: A2 07                                  ..
-    STX sound_on_off_flag_zp                        ; 435D: 86 0A                                  ..
+    DEY
+    BNE loop_relocate_more_data
+    INC dest_screenaddr_zp + 1
+    INC zp_83
+    DEX
+    BNE loop_relocate_more_data
+    LDX #7                                        ; Sound on by default.
+    STX sound_on_off_flag_zp
 
 ; Initialisation for game zero values in &70 to &7F
-    LDX #&0F                                      ; 435F: A2 0F                                  ..
-; &4361 referenced 1 time by &4366
+
+    LDX #&0F  
+
 .loop_initialize_70_7F_to_zero
-    LDA #0                                        ; 4361: A9 00                                  ..
-    STA &70,X                                     ; 4363: 95 70                                  .p
-    DEX                                           ; 4365: CA                                     .
-    BPL loop_initialize_70_7F_to_zero             ; 4366: 10 F9                                  ..
-    LDA #&11                                      ; 4368: A9 11                                  ..
-    STA zp_70_sound_channel                       ; 436A: 85 70                                  .p
-    LDX #&21 ; '!'                                ; 436C: A2 21                                  .!
-; &436E referenced 1 time by &4374
+    LDA #0
+    STA &70,X
+    DEX
+    BPL loop_initialize_70_7F_to_zero
+    LDA #&11
+    STA zp_70_sound_channel
+    LDX #&21
+
 .loop_relocate_zp_data
-    LDA data_to_relocate_to_zp_40,X                   ; 436E: BD 84 43  
-    STA &40,X                     ; 4371: 95 40                                  .@
-    DEX                                           ; 4373: CA                                     .
-    BPL loop_relocate_zp_data                     ; 4374: 10 F8                                  ..
-    LDX #&17                                      ; 4376: A2 17                                  ..
-; &4378 referenced 1 time by &437F
+    LDA data_to_relocate_to_zp_40,X
+    STA &40,X
+    DEX
+    BPL loop_relocate_zp_data
+
+    LDX #&17
+
 .loop_print_press_space_or_fire
     LDA press_space_or_fire_string_data,X
     JSR oswrch                                    ; Write character
     DEX
     BNE loop_print_press_space_or_fire
     JMP wait_for_input_space_or_fire
-
 
 .data_to_relocate_to_zp_40
 
