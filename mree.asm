@@ -131,6 +131,7 @@ source_spriteaddr_zp                                             = &0084 ; 84-85
 L0086                                                           = &0086
 L0087                                                           = &0087
 L0088                                                           = &0088
+zp_cherry_pairs_left                                            = &0088 ; Reuses &88 - print_cherry_group: cherry pairs still to draw (4 down to 1)
 zp_89_possible_ball_x_coordinate                                = &0089
 zp_8A_possible_ball_y_coordinate                                = &008A
 L008B                                                           = &008B
@@ -144,8 +145,12 @@ zp_90_current_x_coord                                           = &0090
 L0091                                                           = &0091
 
 L0092                                                           = &0092
+zp_first_vertical_cherry_group                                  = &0092 ; Reuses &92 - position_fruit_in_maze: level data byte 26
 zp_93_current_y_coord                                           = &0093
+zp_cherry_column_x4                                             = &0093 ; Reuses &93 - position_fruit_in_maze: cherry group column*4
+zp_cherry_row_x2                                                = &0093 ; Reuses &93 - position_fruit_in_maze: cherry group row*2
 L0094                                                           = &0094
+zp_cherry_grid_index                                            = &0094 ; Reuses &94 - position_fruit_in_maze / print_cherry_group: realtime_maze_grid index of a cherry
 L0095                                                           = &0095
 zp_96_current_status_1                                          = &0096
 L0097                                                           = &0097
@@ -207,7 +212,7 @@ osbyte                                                          = &FFF4
 .main_code_begin
 ; &C00 is normally used to store character data (e.g. definitions of VDU 224 to 255)
 ; In this case only the first 32 bytes are used for this, and defined the four types
-; of brick which are plotted as the mase background.  The rest are used for other
+; of brick which are plotted as the maze background.  The rest are used for other
 ; parts of data for the game.
     EQUB &C3, &66, &3C, &18, &3C, &66, &C3, &81   ; VDU 224 - Level block 1 - X
     EQUB &0F, &1E, &3C, &78, &F0, &E1, &C3, &87   ; VDU 225 - Level block 2 - Slide
@@ -220,77 +225,229 @@ osbyte                                                          = &FFF4
     EQUB &11
     EQUB &04
 
+; ***************************************************************************************
+; Level data - 10 levels of 34 (&22) bytes.  The level used for a scene is
+; (scene number MOD 10), so scene 10 uses the first table, scene 1 the second,
+; and from scene 11 onwards the levels repeat.  Read by begin_next_level and
+; position_fruit_in_maze.  Run tools/levels.py to see the levels as pictures.
+;
+;   Bytes 0-25   Maze: 13 rows of 2 bytes.  The top 12 bits of each row are the
+;                12 columns, left to right.  Set = tunnel, clear = brick.
+;                Cell (col,row) is realtime_maze_grid index row*16+col.  The
+;                central base is cell (5,6), index &65, and is always cleared.
+;                Mr Ee starts in cell (5,12).
+;   Byte  26     Cherry groups at data index >= this value are drawn vertically
+;                (2 wide x 4 high), the others horizontally (4 wide x 2 high).
+;   Bytes 27-31  5 groups of 8 cherries (40 = &28 in total).  High nibble =
+;                column, low nibble = row of the top left cherry.
+;   Byte  32     Brick colours, each stored as physical colour EOR 7.  High
+;                nibble -> logical colour 12 (foreground), low nibble ->
+;                logical colour 8 (background).
+;   Byte  33     Brick character: &E0-&E3 = VDU 224-227, defined above.
+;
+; In the maze maps below # = brick and . = tunnel.
+
 .start_of_level_data
 
+; Level 0 - used for scenes 10, 20, 30, ...
 .scene_10_level_data
-    EQUB &3F, &C0, &60, &60, &F0, &30, &98, &10   ; Level 0 (e.g. scene 10) data begins
-    EQUB &8C, &10, &84, &10, &84, &10, &86, &10
-    EQUB &83, &10, &81, &90, &C0, &F0, &60, &60
-    EQUB &3F, &C0, &1F, &15, &73, &18, &4A, &96
-    EQUB &10, &E2                                 ; Level 0 foreground/background brick color (0x22 = 34 bytes in total per level); Level 0 Brick character
+    EQUB &3F, &C0                                 ; Row 0   ##........##
+    EQUB &60, &60                                 ; Row 1   #..######..#
+    EQUB &F0, &30                                 ; Row 2   ....######..
+    EQUB &98, &10                                 ; Row 3   .##..######.
+    EQUB &8C, &10                                 ; Row 4   .###..#####.
+    EQUB &84, &10                                 ; Row 5   .####.#####.
+    EQUB &84, &10                                 ; Row 6   .####.#####.
+    EQUB &86, &10                                 ; Row 7   .####..####.
+    EQUB &83, &10                                 ; Row 8   .#####..###.
+    EQUB &81, &90                                 ; Row 9   .######..##.
+    EQUB &C0, &F0                                 ; Row 10  ..######....
+    EQUB &60, &60                                 ; Row 11  #..######..#
+    EQUB &3F, &C0                                 ; Row 12  ##........##
+    EQUB &1F                                      ; Groups from data index 31 (&1F) are vertical
+    EQUB &15, &73, &18, &4A, &96                  ; Cherry groups col,row: 1,5 H  7,3 H  1,8 H  4,10 H  9,6 V
+    EQUB &10                                      ; Brick colours: foreground cyan, background white
+    EQUB &E2                                      ; Brick character: VDU 226 (Brick)
 
+; Level 1 - used for scenes 1, 11, 21, ...
 .scene_1_level_data
-    EQUB &0F, &C0, &04, &60, &04, &30, &04, &10   ; Level 1 (e.g. scene 1) data begins
-    EQUB &04, &10, &04, &10, &04, &10, &04, &10
-    EQUB &04, &10, &04, &10, &E4, &30, &A4, &60
-    EQUB &FF, &C0, &1D, &62, &08, &01, &33, &86
-    EQUB &15, &E2                                 ; Level 1 foreground/background brick color; Level 1 Brick character
+    EQUB &0F, &C0                                 ; Row 0   ####......##
+    EQUB &04, &60                                 ; Row 1   #####.###..#
+    EQUB &04, &30                                 ; Row 2   #####.####..
+    EQUB &04, &10                                 ; Row 3   #####.#####.
+    EQUB &04, &10                                 ; Row 4   #####.#####.
+    EQUB &04, &10                                 ; Row 5   #####.#####.
+    EQUB &04, &10                                 ; Row 6   #####.#####.
+    EQUB &04, &10                                 ; Row 7   #####.#####.
+    EQUB &04, &10                                 ; Row 8   #####.#####.
+    EQUB &04, &10                                 ; Row 9   #####.#####.
+    EQUB &E4, &30                                 ; Row 10  ...##.####..
+    EQUB &A4, &60                                 ; Row 11  .#.##.###..#
+    EQUB &FF, &C0                                 ; Row 12  ..........##
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &62, &08, &01, &33, &86                  ; Cherry groups col,row: 6,2 H  0,8 H  0,1 V  3,3 V  8,6 V
+    EQUB &15                                      ; Brick colours: foreground cyan, background green
+    EQUB &E2                                      ; Brick character: VDU 226 (Brick)
 
+; Level 2 - used for scenes 2, 12, 22, ...
 .scene_2_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 2 data begins
-    EQUB   0, &10,   0, &10,   4, &30,   7, &E0
-    EQUB &1C,   0, &70,   0, &C0,   0, &80,   0
-    EQUB &FF, &F0, &1D, &22, &49, &83,   5, &A8
-    EQUB &13, &E1                                 ; Level 2 foreground/background brick color; Level 2 Brick character
+    EQUB &3F, &C0                                 ; Row 0   ##........##
+    EQUB &60, &60                                 ; Row 1   #..######..#
+    EQUB &C0, &30                                 ; Row 2   ..########..
+    EQUB &80, &10                                 ; Row 3   .##########.
+    EQUB &00, &10                                 ; Row 4   ###########.
+    EQUB &00, &10                                 ; Row 5   ###########.
+    EQUB &04, &30                                 ; Row 6   #####.####..
+    EQUB &07, &E0                                 ; Row 7   #####......#
+    EQUB &1C, &00                                 ; Row 8   ###...######
+    EQUB &70, &00                                 ; Row 9   #...########
+    EQUB &C0, &00                                 ; Row 10  ..##########
+    EQUB &80, &00                                 ; Row 11  .###########
+    EQUB &FF, &F0                                 ; Row 12  ............
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &22, &49, &83, &05, &A8                  ; Cherry groups col,row: 2,2 H  4,9 H  8,3 V  0,5 V  10,8 V
+    EQUB &13                                      ; Brick colours: foreground cyan, background blue
+    EQUB &E1                                      ; Brick character: VDU 225 (Slide)
 
+; Level 3 - used for scenes 3, 13, 23, ...
 .scene_3_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 3 data begins
-    EQUB   0, &10,   0, &10,   4, &30, &0F, &E0
-    EQUB   0, &30,   0, &10, &80, &10, &C0, &30
-    EQUB &7F, &E0, &1D, &33, &79,   4, &83, &38
-    EQUB &21, &E0                                 ; Level 3 foreground/background brick color; Level 3 Brick character
+    EQUB &3F, &C0                                 ; Row 0   ##........##
+    EQUB &60, &60                                 ; Row 1   #..######..#
+    EQUB &C0, &30                                 ; Row 2   ..########..
+    EQUB &80, &10                                 ; Row 3   .##########.
+    EQUB &00, &10                                 ; Row 4   ###########.
+    EQUB &00, &10                                 ; Row 5   ###########.
+    EQUB &04, &30                                 ; Row 6   #####.####..
+    EQUB &0F, &E0                                 ; Row 7   ####.......#
+    EQUB &00, &30                                 ; Row 8   ##########..
+    EQUB &00, &10                                 ; Row 9   ###########.
+    EQUB &80, &10                                 ; Row 10  .##########.
+    EQUB &C0, &30                                 ; Row 11  ..########..
+    EQUB &7F, &E0                                 ; Row 12  #..........#
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &33, &79, &04, &83, &38                  ; Cherry groups col,row: 3,3 H  7,9 H  0,4 V  8,3 V  3,8 V
+    EQUB &21                                      ; Brick colours: foreground magenta, background cyan
+    EQUB &E0                                      ; Brick character: VDU 224 (X)
 
+; Level 4 - used for scenes 4, 14, 24, ...
 .scene_4_level_data
-    EQUB &0F, &C0,   8, &40,   8, &40, &18, &40   ; Level 4 data begins
-    EQUB &10, &40, &30, &40, &24, &40, &3C, &40
-    EQUB &E0, &40, &80, &40, &FF, &F0,   0, &40
-    EQUB   7, &C0, &1D,   1, &1B,   4, &74, &A2
-    EQUB &42, &E0                                 ; Level 4 foreground/background brick color; Level 4 Brick character
+    EQUB &0F, &C0                                 ; Row 0   ####......##
+    EQUB &08, &40                                 ; Row 1   ####.####.##
+    EQUB &08, &40                                 ; Row 2   ####.####.##
+    EQUB &18, &40                                 ; Row 3   ###..####.##
+    EQUB &10, &40                                 ; Row 4   ###.#####.##
+    EQUB &30, &40                                 ; Row 5   ##..#####.##
+    EQUB &24, &40                                 ; Row 6   ##.##.###.##
+    EQUB &3C, &40                                 ; Row 7   ##....###.##
+    EQUB &E0, &40                                 ; Row 8   ...######.##
+    EQUB &80, &40                                 ; Row 9   .########.##
+    EQUB &FF, &F0                                 ; Row 10  ............
+    EQUB &00, &40                                 ; Row 11  #########.##
+    EQUB &07, &C0                                 ; Row 12  #####.....##
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &01, &1B, &04, &74, &A2                  ; Cherry groups col,row: 0,1 H  1,11 H  0,4 V  7,4 V  10,2 V
+    EQUB &42                                      ; Brick colours: foreground yellow, background magenta
+    EQUB &E0                                      ; Brick character: VDU 224 (X)
 
+; Level 5 - used for scenes 5, 15, 25, ...
 .scene_5_level_data
-    EQUB &FF, &F0, &80,   0, &80,   0, &80,   0   ; Level 5 data begins
-    EQUB &80,   0, &FF, &E0, &0E, &30, &0E, &10
-    EQUB   0, &10,   0, &10, &80, &10, &C0, &30
-    EQUB &7F, &E0, &1E, &22, &83, &49, &17, &97
-    EQUB &14, &E0                                 ; Level 5 foreground/background brick color; Level 5 Brick character
+    EQUB &FF, &F0                                 ; Row 0   ............
+    EQUB &80, &00                                 ; Row 1   .###########
+    EQUB &80, &00                                 ; Row 2   .###########
+    EQUB &80, &00                                 ; Row 3   .###########
+    EQUB &80, &00                                 ; Row 4   .###########
+    EQUB &FF, &E0                                 ; Row 5   ...........#
+    EQUB &0E, &30                                 ; Row 6   ####...###..
+    EQUB &0E, &10                                 ; Row 7   ####...####.
+    EQUB &00, &10                                 ; Row 8   ###########.
+    EQUB &00, &10                                 ; Row 9   ###########.
+    EQUB &80, &10                                 ; Row 10  .##########.
+    EQUB &C0, &30                                 ; Row 11  ..########..
+    EQUB &7F, &E0                                 ; Row 12  #..........#
+    EQUB &1E                                      ; Groups from data index 30 (&1E) are vertical
+    EQUB &22, &83, &49, &17, &97                  ; Cherry groups col,row: 2,2 H  8,3 H  4,9 H  1,7 V  9,7 V
+    EQUB &14                                      ; Brick colours: foreground cyan, background yellow
+    EQUB &E0                                      ; Brick character: VDU 224 (X)
 
+; Level 6 - used for scenes 6, 16, 26, ...
 .scene_6_level_data
-    EQUB &3F, &F0, &60,   0, &C0,   0, &80,   0   ; Level 6 data begins
-    EQUB &80,   0, &80,   0, &84,   0, &FF, &E0
-    EQUB &80, &30, &80, &10, &80, &10, &C0, &30
-    EQUB &7F, &E0, &1E, &53, &19, &6A, &23, &A3
-    EQUB &21, &E0                                 ; Level 6 foreground/background brick color; Level 6 Brick character
+    EQUB &3F, &F0                                 ; Row 0   ##..........
+    EQUB &60, &00                                 ; Row 1   #..#########
+    EQUB &C0, &00                                 ; Row 2   ..##########
+    EQUB &80, &00                                 ; Row 3   .###########
+    EQUB &80, &00                                 ; Row 4   .###########
+    EQUB &80, &00                                 ; Row 5   .###########
+    EQUB &84, &00                                 ; Row 6   .####.######
+    EQUB &FF, &E0                                 ; Row 7   ...........#
+    EQUB &80, &30                                 ; Row 8   .#########..
+    EQUB &80, &10                                 ; Row 9   .##########.
+    EQUB &80, &10                                 ; Row 10  .##########.
+    EQUB &C0, &30                                 ; Row 11  ..########..
+    EQUB &7F, &E0                                 ; Row 12  #..........#
+    EQUB &1E                                      ; Groups from data index 30 (&1E) are vertical
+    EQUB &53, &19, &6A, &23, &A3                  ; Cherry groups col,row: 5,3 H  1,9 H  6,10 H  2,3 V  10,3 V
+    EQUB &21                                      ; Brick colours: foreground magenta, background cyan
+    EQUB &E0                                      ; Brick character: VDU 224 (X)
 
+; Level 7 - used for scenes 7, 17, 27, ...
 .scene_7_level_data
-    EQUB &FF, &F0, &80, &10,   0, &30,   0, &60   ; Level 7 data begins
-    EQUB   0, &C0,   1, &80,   7,   0,   6,   0
-    EQUB   4,   0,   4,   0,   4,   0,   4,   0
-    EQUB   4,   0, &1D, &43,   8, &12, &78, &A5
-    EQUB &24, &E3                                 ; Level 7 foreground/background brick color; Level 7 Brick character
+    EQUB &FF, &F0                                 ; Row 0   ............
+    EQUB &80, &10                                 ; Row 1   .##########.
+    EQUB &00, &30                                 ; Row 2   ##########..
+    EQUB &00, &60                                 ; Row 3   #########..#
+    EQUB &00, &C0                                 ; Row 4   ########..##
+    EQUB &01, &80                                 ; Row 5   #######..###
+    EQUB &07, &00                                 ; Row 6   #####...####
+    EQUB &06, &00                                 ; Row 7   #####..#####
+    EQUB &04, &00                                 ; Row 8   #####.######
+    EQUB &04, &00                                 ; Row 9   #####.######
+    EQUB &04, &00                                 ; Row 10  #####.######
+    EQUB &04, &00                                 ; Row 11  #####.######
+    EQUB &04, &00                                 ; Row 12  #####.######
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &43, &08, &12, &78, &A5                  ; Cherry groups col,row: 4,3 H  0,8 H  1,2 V  7,8 V  10,5 V
+    EQUB &24                                      ; Brick colours: foreground magenta, background yellow
+    EQUB &E3                                      ; Brick character: VDU 227 (Wavey)
 
+; Level 8 - used for scenes 8, 18, 28, ...
 .scene_8_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 8 data begins
-    EQUB &80, &10, &C0, &30, &64, &60, &3F, &C0
-    EQUB &E0, &70, &80, &10, &80, &10, &C0, &30
-    EQUB &7F, &E0, &1D, &19, &6A, &22, &52, &82
-    EQUB &51, &E3                                 ; Level 8 foreground/background brick color; Level 8 Brick character
+    EQUB &3F, &C0                                 ; Row 0   ##........##
+    EQUB &60, &60                                 ; Row 1   #..######..#
+    EQUB &C0, &30                                 ; Row 2   ..########..
+    EQUB &80, &10                                 ; Row 3   .##########.
+    EQUB &80, &10                                 ; Row 4   .##########.
+    EQUB &C0, &30                                 ; Row 5   ..########..
+    EQUB &64, &60                                 ; Row 6   #..##.###..#
+    EQUB &3F, &C0                                 ; Row 7   ##........##
+    EQUB &E0, &70                                 ; Row 8   ...######...
+    EQUB &80, &10                                 ; Row 9   .##########.
+    EQUB &80, &10                                 ; Row 10  .##########.
+    EQUB &C0, &30                                 ; Row 11  ..########..
+    EQUB &7F, &E0                                 ; Row 12  #..........#
+    EQUB &1D                                      ; Groups from data index 29 (&1D) are vertical
+    EQUB &19, &6A, &22, &52, &82                  ; Cherry groups col,row: 1,9 H  6,10 H  2,2 V  5,2 V  8,2 V
+    EQUB &51                                      ; Brick colours: foreground green, background cyan
+    EQUB &E3                                      ; Brick character: VDU 227 (Wavey)
 
+; Level 9 - used for scenes 9, 19, 29, ...
 .scene_9_level_data
-    EQUB &3F, &C0, &60, &60, &C0, &30, &80, &10   ; Level 9 data begins
-    EQUB &80, &10, &80, &10, &C4, &10, &7F, &F0
-    EQUB   0, &10,   0, &10,   0, &30,   0, &60
-    EQUB &FF, &C0, &1E, &52, &75, &69, &23,   8
-    EQUB &14, &E3                                 ; Level 9 foreground/background brick color; Level 9 Brick character
+    EQUB &3F, &C0                                 ; Row 0   ##........##
+    EQUB &60, &60                                 ; Row 1   #..######..#
+    EQUB &C0, &30                                 ; Row 2   ..########..
+    EQUB &80, &10                                 ; Row 3   .##########.
+    EQUB &80, &10                                 ; Row 4   .##########.
+    EQUB &80, &10                                 ; Row 5   .##########.
+    EQUB &C4, &10                                 ; Row 6   ..###.#####.
+    EQUB &7F, &F0                                 ; Row 7   #...........
+    EQUB &00, &10                                 ; Row 8   ###########.
+    EQUB &00, &10                                 ; Row 9   ###########.
+    EQUB &00, &30                                 ; Row 10  ##########..
+    EQUB &00, &60                                 ; Row 11  #########..#
+    EQUB &FF, &C0                                 ; Row 12  ..........##
+    EQUB &1E                                      ; Groups from data index 30 (&1E) are vertical
+    EQUB &52, &75, &69, &23, &08                  ; Cherry groups col,row: 5,2 H  7,5 H  6,9 H  2,3 V  0,8 V
+    EQUB &14                                      ; Brick colours: foreground cyan, background yellow
+    EQUB &E3                                      ; Brick character: VDU 227 (Wavey)
 
 ; VDU string for PLOT4, which moves the graphics cursor to the next line in on
 ; order to allor the blocks that make up the screen to be plotted.
@@ -701,48 +858,54 @@ ENDIF
 .skip_end_of_maze_line
     JMP loop_possible_build_maze
 
+; ***************************************************************************************
+; Draws the level's 5 cherry groups, then carries on to set up the apples.
+;
+; On Entry:
+;     Y: 26 (&1A), the index of level data byte 26
+;     &90-&91: Address of the level data
 .position_fruit_in_maze
-    LDA (zp_90_current_x_coord),Y
-    STA L0092
+    LDA (zp_90_current_x_coord),Y                 ; Level byte 26: index of the first vertical cherry group
+    STA zp_first_vertical_cherry_group
 
-.skip_to_0FEE
-    INY
+.loop_draw_next_cherry_group
+    INY                                           ; Next cherry group byte (data index 27-31)
     TYA
-    PHA
-    LDA (zp_90_current_x_coord),Y
+    PHA                                           ; Save the data index
+    LDA (zp_90_current_x_coord),Y                 ; Group byte: high nibble = column, low nibble = row
     PHA
     AND #&F0
     LSR A
     LSR A
-    STA zp_93_current_y_coord
+    STA zp_cherry_column_x4                       ; column*4
     LSR A
     LSR A
-    STA L0094
-    ADC zp_93_current_y_coord
+    STA zp_cherry_grid_index                      ; column
+    ADC zp_cherry_column_x4                       ; column*5
     ADC #&0A
-    TAX
+    TAX                                           ; X = column*5 + 10 = sprite X coordinate
     PLA
     AND #&0F
     ASL A
-    STA zp_93_current_y_coord
+    STA zp_cherry_row_x2                          ; row*2
+    ASL A
+    ASL A
+    ASL A                                         ; row*16
+    ORA zp_cherry_grid_index
+    STA zp_cherry_grid_index                      ; Grid index = row*16 + column
+    LDA zp_cherry_row_x2
     ASL A
     ASL A
     ASL A
-    ORA L0094
-    STA L0094
-    LDA zp_93_current_y_coord
-    ASL A
-    ASL A
-    ASL A
-    ADC zp_93_current_y_coord
-    ADC #&15
-    CPY L0092
-    TAY
+    ADC zp_cherry_row_x2                          ; row*18
+    ADC #&15                                      ; row*18 + 21 = sprite Y coordinate
+    CPY zp_first_vertical_cherry_group            ; Carry set (vertical group) if index >= level byte 26
+    TAY                                           ; Y = sprite Y coordinate
     JSR print_cherry_group
     PLA
-    TAY
+    TAY                                           ; Restore the data index
     CPY #&1F
-    BNE skip_to_0FEE
+    BNE loop_draw_next_cherry_group               ; Until all 5 groups (data index 27-31) are drawn
     JSR sub_C1A6C
     JSR sub_C26E8
     LDA #6
@@ -3156,9 +3319,9 @@ code_to_relocate_1900 = sub_C18FF+1
 
 ; &2B2D referenced 2 times by &1E20, &1E27
 .sub_C1E2D
-    LDA #4
+    LDA #sprite_squashed_apple_half DIV 256
     STA source_spriteaddr_zp + 1
-    LDA #&90                                      ; A=(unused)
+    LDA #sprite_squashed_apple_half MOD 256
     STA source_spriteaddr_zp
     JMP write_pre_selected_sprite_to_screen_routine
 
@@ -3174,9 +3337,9 @@ code_to_relocate_1900 = sub_C18FF+1
     DEX                                           ; X=X screen coordinate
     LDA #&28 ; '('
     STA x_sprite_screen_offset_zp
-    LDA #4
+    LDA #sprite_breaking_apple DIV 256
     STA source_spriteaddr_zp + 1
-    LDA #&B0                                      ; A=(unused)
+    LDA #sprite_breaking_apple MOD 256
     STA source_spriteaddr_zp
     JSR write_pre_selected_sprite_to_screen_routine
     JMP restore_sprite_xy_length_offset_to_default_x18_x10
@@ -4832,26 +4995,29 @@ L26CD = sub_C26CC+1
     JMP update_extra_letters_at_top_of_screen
 
 ; ***************************************************************************************
-; Part of building the maze, prints a group of 8 cherries.  Possibly whether Carry flag
-; is set or not chooses the code path. 2 paths, print group horizontally, print
-; vertically
-; 
+; Part of building the maze: draws a group of 8 cherries, one per maze cell, and
+; marks each cell as holding a cherry by setting bit 1 of its realtime_maze_grid
+; entry.  A cell is 5 sprite X units wide and 18 (&12) sprite Y units high.
+;
 ; On Entry:
-;     A: ???
-;     X: ???
-;     Y: ???
+;     C: Set = vertical group (2 wide x 4 high), clear = horizontal (4 wide x 2 high)
+;     X: Sprite X coordinate of the top left cherry
+;     Y: Sprite Y coordinate of the top left cherry
+;     zp_cherry_grid_index: realtime_maze_grid index of the top left cherry
+; On Exit:
+;     A, X, Y and zp_cherry_grid_index corrupted
 ; &341B referenced 1 time by &101C
 .print_cherry_group
     BCC plot_cherry_group_horizontally
-    LDA #4
-    STA L0088
+    LDA #4                                        ; 4 rows of 2 cherries
+    STA zp_cherry_pairs_left
 ; &3421 referenced 1 time by &2750
 .loop_plot_cherry_group_vertically
-    JSR print_cherry
+    JSR print_cherry                              ; Left cherry of this row
     TXA
     PHA
-    LDX L0094
-    LDA realtime_maze_grid,X
+    LDX zp_cherry_grid_index
+    LDA realtime_maze_grid,X                      ; Mark the left and right cells as holding a cherry
     ORA #2
     STA realtime_maze_grid,X
     LDA realtime_maze_grid+1,X
@@ -4859,54 +5025,54 @@ L26CD = sub_C26CC+1
     STA realtime_maze_grid+1,X
     TXA
     CLC
-    ADC #&10
-    STA L0094
+    ADC #&10                                      ; Grid index of the next row down
+    STA zp_cherry_grid_index
     PLA
     PHA
     CLC
-    ADC #5
+    ADC #5                                        ; One cell to the right
     TAX
-    JSR print_cherry
+    JSR print_cherry                              ; Right cherry of this row
     PLA
     TAX
     TYA
     CLC
-    ADC #&12
+    ADC #&12                                      ; One cell down
     TAY
-    DEC L0088
+    DEC zp_cherry_pairs_left
     BNE loop_plot_cherry_group_vertically
     RTS
 
 ; &3453 referenced 1 time by &271B
 .plot_cherry_group_horizontally
-    LDA #4
-    STA L0088
+    LDA #4                                        ; 4 columns of 2 cherries
+    STA zp_cherry_pairs_left
 ; &3457 referenced 1 time by &2782
 .loop_plot_cherry_group_horizontally
-    JSR print_cherry
+    JSR print_cherry                              ; Top cherry of this column
     TYA
     PHA
-    LDY L0094
-    LDA realtime_maze_grid,Y
+    LDY zp_cherry_grid_index
+    LDA realtime_maze_grid,Y                      ; Mark the top and bottom cells as holding a cherry
     ORA #2
     STA realtime_maze_grid,Y
-    LDA L0740,Y
+    LDA L0740,Y                                   ; (L0740 = realtime_maze_grid + 16, the row below)
     ORA #2
     STA L0740,Y
-    INC L0094
+    INC zp_cherry_grid_index                      ; Grid index of the next column
     PLA
     PHA
     CLC
-    ADC #&12
+    ADC #&12                                      ; One cell down
     TAY
-    JSR print_cherry
+    JSR print_cherry                              ; Bottom cherry of this column
     PLA
     TAY
     TXA
     CLC
-    ADC #5
+    ADC #5                                        ; One cell to the right
     TAX
-    DEC L0088
+    DEC zp_cherry_pairs_left
     BNE loop_plot_cherry_group_horizontally
     RTS
 
@@ -4997,6 +5163,13 @@ L26CD = sub_C26CC+1
 ; &35F4 referenced 1 time by &1ADF
 ; &35F5 referenced 1 time by &1AE2
 ; &35F6 referenced 1 time by &1AE5
+
+; ***************************************************************************************
+; Main sprites, numbered &01-&1B.  Sprite n is at &2900 + n*&40 (see
+; write_sprite_to_screen_routine).  Each is 8x16 MODE 2 pixels in 64 bytes, stored
+; as two blocks of 8 rows.  Each block is 4 columns of 8 bytes, left column first,
+; the same layout as MODE 2 screen memory, and each byte holds 2 pixels.  Most
+; sprites are drawn with EOR.  Run tools/sprites.py to see them.
 .sprite_01_apple_graphic
     EQUW     0, &0101, &0303, &0303, &0505, &0D07
     EQUW &0306, &0303, &000A, &0603, &0309, &0606
@@ -5033,6 +5206,8 @@ L26CD = sub_C26CC+1
     EQUW &1824, &0C0C, &0C0C, &080C, &2424, &0C0C
     EQUW &0808, &0C0C
 .sprite_06_cherry_graphic
+; Drawn by plot_cherry_with_outline: colour bit 3 of each pixel is a mask (set =
+; keep the brick behind, clear = blank it) and bits 0-2 are EORed on as the colour.
     EQUW &C0C0, &C0C0, &C0C0, &C0C0, &C0C0, &C0C0
     EQUW &8080, &1500, &C0C0, &1500, &2A15, &002A
     EQUW &C0C0, &4040, &2A00, &2A2A, &8080, &0080
@@ -5192,6 +5367,17 @@ L26CD = sub_C26CC+1
 .reloc_0400_begin
 ; &3D00 referenced 2 times by &4338, &433B
 .relocated_data_400
+
+; ***************************************************************************************
+; Small sprites.  Same storage layout as the main sprites (blocks of 8 rows, each block
+; made of columns of 8 bytes), but different sizes:
+;   EXTRA letters        4x8 pixels (2 bytes x 8 rows), at &0400 + n*16, drawn by
+;                        update_extra_letters_at_top_of_screen
+;   Squished enemy/ghost 8x8 pixels (4 bytes x 8 rows), drawn by
+;                        enemy_squished_by_apple_detected_sprite_print
+;   Squashed apple half  8x8 pixels, drawn twice side by side by sub_C1E10
+;   Breaking apple       12x16 pixels (6 bytes x 16 rows, 96 bytes), drawn by
+;                        sub_C1E3F.  Its last 16 bytes are after relocated_data_500.
 .sprite_EXTRA_E
     EQUW &AAFF, &FFAA, &AAAA, &FFAA, &00FF, &AA00
     EQUW     0, &FF00
@@ -5215,7 +5401,7 @@ L26CD = sub_C26CC+1
     EQUW     0, &3030, &3030, &1030,     0, &3024
     EQUW &0303, &1030,     0, &3018, &0303, &1030
     EQUW     0, &300C, &0303, &1030
-.sprite_unknown_possible_squishing_apple
+.sprite_squashed_apple_half                       ; Looks like an apple squashed flat (bottom half only)
     EQUW &0600, &0606, &0103,     1, &0C00, &0C0C
     EQUW &0C0C, &0306, &0C00, &0C0C, &0909, &0203
     EQUW &0200, &0202,     2,     0
@@ -5271,6 +5457,11 @@ L26CD = sub_C26CC+1
 ; &3EFF referenced 1 time by &10A9
     EQUB &02, &16                                 ; Command 1 (bytes backwards) - VDU 22,2 = MODE 2
 
+; ***************************************************************************************
+; Palette written to the video ULA (&FE21).  Each byte is the logical colour in the
+; top nibble and the physical colour EOR 7 in the bottom nibble.  Bit 3 is clear in
+; every entry, so logical colours 8-15 are steady colours, not flashing ones.
+; Logical colours 8 and 12 are replaced for each level from level data byte 32.
 .game_pallet_data
 relocated_data_600 = game_pallet_data
     EQUB &07                                      ; Log.color 0 (black) -> Actual Color 0 (black)
@@ -5284,18 +5475,18 @@ relocated_data_600 = game_pallet_data
 ; &3F00 referenced 2 times by &4344, &4347
 ; &3F08 referenced 2 times by &0E2E, &24CD
 .game_pallet_brick_color_background
-    EQUB &81                                      ; Backgound brick Log.color (flashing) -> 1 Actual Color 6 (cyan)
-    EQUB &96                                      ; Log.color 9 (flashing) -> 6 Actual Color 1 (red)
-    EQUB &A0                                      ; Log.color 10 (flashing) -> 0 Actual Color 7 (white)
-    EQUB &B4                                      ; Log.color 11 (flashing) -> 4 Actual Color 3 (yellow)
+    EQUB &81                                      ; Log.color 8 (brick background, set per level) -> 1 EOR 7 = Actual Color 6 (cyan)
+    EQUB &96                                      ; Log.color 9 -> 6 EOR 7 = Actual Color 1 (red)
+    EQUB &A0                                      ; Log.color 10 -> 0 EOR 7 = Actual Color 7 (white)
+    EQUB &B4                                      ; Log.color 11 -> 4 EOR 7 = Actual Color 3 (yellow)
 ; &3F0C referenced 2 times by &0E25, &24D3
 .game_pallet_brick_color_foreground
-    EQUB &C3                                      ; Foreground brick Log.color 12 (flashing) -> 3 Actual Color 4 (blue)
-    EQUB &D6                                      ; Log.color 13 (flashing) -> 6 Actual Color 1 (red)
-    EQUB &E0                                      ; Log.color 14 (flashing) -> 0 Actual Color ? (white)
+    EQUB &C3                                      ; Log.color 12 (brick foreground, set per level) -> 3 EOR 7 = Actual Color 4 (blue)
+    EQUB &D6                                      ; Log.color 13 -> 6 EOR 7 = Actual Color 1 (red)
+    EQUB &E0                                      ; Log.color 14 -> 0 EOR 7 = Actual Color 7 (white)
 ; &3F0F referenced 13 times by &1081, &1BFE, &1C41, &1CCE, &1DF5, &1E6E, &1E92, &1EC1, &1F13, &1F58, &1FAA, &236D, &23A1
 .game_pallet_data_4_or_apple_y_coord_minus_1
-    EQUB &F4                                      ; Log.color 15 (flashing) -> 4 Actual Color 3 (yellow)
+    EQUB &F4                                      ; Log.color 15 -> 4 EOR 7 = Actual Color 3 (yellow)
 ; &3F10 referenced 4 times by &09EB, &09F2, &2143, &2528
 .L0610
     EQUS "jsrDCH:pla:tay:"
@@ -5663,7 +5854,7 @@ relocated_data_A00 = sub_C09FF+1
 ;     Y: Y screen coordinate
 
 .write_sprite_to_screen_routine
-    LSR A                                         ; Calculate address for sprite in memory (&3400*(A*&40))
+    LSR A                                         ; Calculate address for sprite in memory (&2900 + A*&40)
     STA zp_source_sprite_address+1
     LDA #0
     ROR A
