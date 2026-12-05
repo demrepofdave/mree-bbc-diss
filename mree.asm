@@ -36,7 +36,7 @@ SCREEN_LINE_OFFSET = &280 ; Amount to add on mode 2 screen to move an entire lin
 ; Memory locations (Note zero page locations are suffixed by _zp in their names)
 
 L0000                                                               = &0000
-somthing_used_to_index_address_0720_zp                              = &0001
+zp_mr_ee_cell_index                                                 = &0001 ; Mr Ee's cell, as returned by get_maze_cell_from_xy
 incrementing_counter_during_level_starting_at_scenenumber_plus_2_zp = &0002
 scene_number_zp_plus_2_zp                                           = &0003
 number_of_continuous_cherries_consumed_zp                           = &0004
@@ -143,15 +143,19 @@ zp_8f_screencalc_temp_store                                     = &008F
 ; 2) xxx
 zp_90_current_x_coord                                           = &0090
 L0091                                                           = &0091
+zp_cell_column                                                  = &0091 ; Reuses &91 - get_maze_cell_from_xy: column of the cell (0-11)
 
 L0092                                                           = &0092
+zp_cell_x_offset                                                = &0092 ; Reuses &92 - get_maze_cell_from_xy: X offset within the cell (0-9, 0 = aligned)
 zp_first_vertical_cherry_group                                  = &0092 ; Reuses &92 - position_fruit_in_maze: level data byte 26
 zp_93_current_y_coord                                           = &0093
 zp_cherry_column_x4                                             = &0093 ; Reuses &93 - position_fruit_in_maze: cherry group column*4
 zp_cherry_row_x2                                                = &0093 ; Reuses &93 - position_fruit_in_maze: cherry group row*2
 L0094                                                           = &0094
+zp_cell_row_plus_1                                              = &0094 ; Reuses &94 - get_maze_cell_from_xy: row of the cell, counted from 1 (1-13)
 zp_cherry_grid_index                                            = &0094 ; Reuses &94 - position_fruit_in_maze / print_cherry_group: realtime_maze_grid index of a cherry
 L0095                                                           = &0095
+zp_cell_y_offset                                                = &0095 ; Reuses &95 - get_maze_cell_from_xy: Y offset within the cell (0-17, 0 = aligned)
 zp_96_current_status_1                                          = &0096
 L0097                                                           = &0097
 L0098                                                           = &0098
@@ -166,10 +170,21 @@ escape_key_pressed_flag                                         = &00FF
 
 unknown_monster_data_2                                          = &0101
 L03A9                                                           = &03A9
+; realtime_maze_grid: one byte per maze cell, index row*16 + column (rows 0-12,
+; columns 0-11).  Built by loop_possible_build_maze from the level data and then
+; updated as cells are dug.
+;   Bit 0  Cell is tunnel (set when built, or when the cell is dug)
+;   Bit 1  Cell holds a cherry (set by print_cherry_group, cleared when eaten)
+;   Bit 2  Open to the cell below
+;   Bit 3  Open to the cell above
+;   Bit 4  Open to the cell on the left
+;   Bit 5  Open to the cell on the right
+;   Bit 6  Not used
+;   Bit 7  Cell holds an apple (set when the apples are placed)
+; get_maze_cell_from_xy returns a row counted from 1, so code using that index
+; reads the grid through realtime_maze_grid_offset_minus_16 (= grid - 16).
 realtime_maze_grid_offset_minus_16                              = &0720
-L0721                                                           = &0721
 realtime_maze_grid                                              = &0730
-L0740                                                           = &0740
 monster_stack_x_coord                                           = &0880
 monster_stack_y_coord                                           = &0890
 unknown_monster_data_1                                          = &08A0
@@ -948,7 +963,7 @@ ENDIF
     PLA
     ORA L0092
     TAY
-    LDA L0740,Y
+    LDA realtime_maze_grid+16,Y
     LSR A
     BCS skip_to_1031
     LDA realtime_maze_grid,Y
@@ -1046,8 +1061,8 @@ ENDIF
 
 ; &1E02 referenced 2 times by &10F7, &10FD
 .C1102
-    LDY somthing_used_to_index_address_0720_zp
-    LDA realtime_maze_grid_offset_minus_16,Y
+    LDY zp_mr_ee_cell_index
+    LDA realtime_maze_grid_offset_minus_16,Y      ; Is Mr Ee's cell tunnel?
     LSR A
     BCS C1115
     LDA main_game_timer_counter_zp
@@ -1204,7 +1219,7 @@ ENDIF
 .loop_C11EB
     TXA
     PHA
-    JSR fetch_and_process_monster_from_stack
+    JSR fetch_monster_and_get_maze_cell
     JSR sub_print_or_erase_monster_on_screen
     PLA
     TAX
@@ -1352,8 +1367,8 @@ ENDIF
     STA zp_90_current_x_coord
     LDA mr_ee_y_coord
     STA zp_93_current_y_coord
-    JSR unknown_process_monster_routine_without_fetch
-    STY somthing_used_to_index_address_0720_zp
+    JSR get_maze_cell_from_xy
+    STY zp_mr_ee_cell_index
     JSR sub_check_for_eaten_cherries
     JSR sub_C0990
     LDA L0000
@@ -1518,7 +1533,7 @@ ENDIF
     BCC C13ED
     TXA
     PHA
-    JSR fetch_and_process_monster_from_stack
+    JSR fetch_monster_and_get_maze_cell
     LDA L0092
     BNE C13E0
     LDA realtime_maze_grid_offset_minus_16,Y
@@ -1627,7 +1642,7 @@ ENDIF
     BCS C1478
     TXA
     PHA
-    JSR fetch_and_process_monster_from_stack
+    JSR fetch_monster_and_get_maze_cell
     LDA L0092
     BNE C146B
     LDA realtime_maze_grid_offset_minus_16,Y
@@ -2810,9 +2825,9 @@ code_to_relocate_1900 = sub_C18FF+1
     LDA realtime_maze_grid_offset_minus_16,Y
     ORA #&20 ; ' '
     STA realtime_maze_grid_offset_minus_16,Y
-    LDA L0721,Y
+    LDA realtime_maze_grid_offset_minus_16+1,Y
     ORA #&10
-    STA L0721,Y
+    STA realtime_maze_grid_offset_minus_16+1,Y
 ; &286A referenced 2 times by &1B54, &1B58
 .C1B6A
     LDA L0095
@@ -2931,7 +2946,7 @@ code_to_relocate_1900 = sub_C18FF+1
     STA zp_90_current_x_coord
     LDA game_pallet_data_4_or_apple_y_coord_minus_1,X
     STA zp_93_current_y_coord
-    JSR unknown_process_monster_routine_without_fetch
+    JSR get_maze_cell_from_xy
     LDA apple_status_data_minus_1,X
     STA zp_96_current_status_1
     CMP #&20 ; ' '
@@ -3707,7 +3722,7 @@ code_to_relocate_1900 = sub_C18FF+1
 .loop_process_next_monster_on_stack
     TXA
     PHA
-    JSR fetch_and_process_monster_from_stack
+    JSR fetch_monster_and_get_maze_cell
     LDA zp_96_current_status_1
     BPL monster_is_active
     JMP this_monster_processing_complete
@@ -4611,50 +4626,60 @@ code_to_relocate_1900 = sub_C18FF+1
     RTS
 
 ; ***************************************************************************************
-; Reads monster data from the stack and the does something with it
-; 
+; Copies a monster's data off the stack, then finds the maze cell it is in.
+;
 ; On Entry:
 ;     X: Stack index of monster data to copy
+; On Exit:
+;     As get_maze_cell_from_xy
 ; &3265 referenced 4 times by &11ED, &13D2, &145D, &2058
-.fetch_and_process_monster_from_stack
+.fetch_monster_and_get_maze_cell
     JSR get_monster_data_off_stack
 ; ***************************************************************************************
-; On entry monster is already fetched, then does something with it
-; 
+; Finds the maze cell that a sprite position is in.  A cell is 10 X units wide and
+; 18 (&12) Y units high.  The top left cell is at X = 20 (&14), Y = 21 (&15).
+;
 ; On Entry:
-;     X: Stack index of monster data to copy
+;     zp_90_current_x_coord: X coordinate (as mr_ee_x_coord)
+;     zp_93_current_y_coord: Y coordinate (as mr_ee_y_coord)
+; On Exit:
+;     Y: Cell index for realtime_maze_grid_offset_minus_16 (row counted from 1)
+;     zp_cell_column, zp_cell_row_plus_1: The cell
+;     zp_cell_x_offset, zp_cell_y_offset: Position within the cell, both 0 when the
+;         sprite is exactly on the cell
+;     A corrupted
 ; &3268 referenced 2 times by &12D1, &1C03
-.unknown_process_monster_routine_without_fetch
+.get_maze_cell_from_xy
     LDA #&FF
-    STA L0091
-    STA L0094
+    STA zp_cell_column
+    STA zp_cell_row_plus_1
     LDA zp_90_current_x_coord
     SEC
-    SBC #&14
+    SBC #&14                                      ; X - 20
 ; &3273 referenced 1 time by &2577
 .loop_local_monster_maths_1
-    INC L0091
+    INC zp_cell_column                            ; Divide by 10: column = (X - 20) DIV 10
     SBC #&0A
     BCS loop_local_monster_maths_1
     ADC #&0A
-    STA L0092
+    STA zp_cell_x_offset                          ; (X - 20) MOD 10
     LDA zp_93_current_y_coord
     SEC
-    SBC #3
+    SBC #3                                        ; Y - 3
 ; &3282 referenced 1 time by &2586
 .loop_local_monster_maths_2
-    INC L0094
+    INC zp_cell_row_plus_1                        ; Divide by 18: row + 1 = (Y - 3) DIV 18
     SBC #&12
     BCS loop_local_monster_maths_2
     ADC #&12
-    STA L0095
-    LDA L0094
+    STA zp_cell_y_offset                          ; (Y - 3) MOD 18
+    LDA zp_cell_row_plus_1
     ASL A
     ASL A
     ASL A
     ASL A
-    ORA L0091
-    TAY
+    ORA zp_cell_column
+    TAY                                           ; Y = (row + 1)*16 + column
     RTS
 
 ; &3296 referenced 1 time by &1D76
@@ -5056,9 +5081,9 @@ L26CD = sub_C26CC+1
     LDA realtime_maze_grid,Y                      ; Mark the top and bottom cells as holding a cherry
     ORA #2
     STA realtime_maze_grid,Y
-    LDA L0740,Y                                   ; (L0740 = realtime_maze_grid + 16, the row below)
+    LDA realtime_maze_grid+16,Y                   ; The cell below
     ORA #2
-    STA L0740,Y
+    STA realtime_maze_grid+16,Y
     INC zp_cherry_grid_index                      ; Grid index of the next column
     PLA
     PHA
@@ -5669,7 +5694,7 @@ relocated_data_600 = game_pallet_data
     STY L00A2
     LDA #7
     STA L00A1
-    LDY somthing_used_to_index_address_0720_zp
+    LDY zp_mr_ee_cell_index
     LDA realtime_maze_grid_offset_minus_16,Y
     LSR A
 .sub_C09A8
