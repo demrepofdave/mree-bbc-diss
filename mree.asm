@@ -104,11 +104,7 @@ L0026                                                           = &0026
 ; xxxxxxx1 = Mr Ee has died (BNE)
 mr_ee_status                                                    = &0027
 strange_unused_score                                            = &0028  ; Used in the code but seems to do nothing(?).  Could be from a score feature that couldn't quite fit into memory and was removed.
-L002A                                                           = &002A
-L002B                                                           = &002B
-L002C                                                           = &002C
-L002D                                                           = &002D
-L002E                                                           = &002E
+zp_random_seed                                                  = &002A ; 5 bytes (&2A-&2E): 40-bit shift register used by get_random_number
 keyboard_or_joystick_flag                                       = &002F
 L0030                                                           = &0030
 L0034                                                           = &0034
@@ -142,11 +138,15 @@ zp_8f_screencalc_temp_store                                     = &008F
 ; When generating the next level they point to the level data.
 ; 2) xxx
 zp_90_current_x_coord                                           = &0090
+zp_apples_to_place                                              = &0090 ; Reuses &90 - position_fruit_in_maze: apples still to place (6 down to 1)
 L0091                                                           = &0091
 zp_cell_column                                                  = &0091 ; Reuses &91 - get_maze_cell_from_xy: column of the cell (0-11)
+zp_apple_column                                                 = &0091 ; Reuses &91 - position_fruit_in_maze: column of the apple being placed
+zp_apple_row_x2                                                 = &0091 ; Reuses &91 - position_fruit_in_maze: row*2 of the apple being placed
 
 L0092                                                           = &0092
 zp_cell_x_offset                                                = &0092 ; Reuses &92 - get_maze_cell_from_xy: X offset within the cell (0-9, 0 = aligned)
+zp_apple_row_x16                                                = &0092 ; Reuses &92 - position_fruit_in_maze: row*16 of the apple being placed
 zp_first_vertical_cherry_group                                  = &0092 ; Reuses &92 - position_fruit_in_maze: level data byte 26
 zp_93_current_y_coord                                           = &0093
 zp_cherry_column_x4                                             = &0093 ; Reuses &93 - position_fruit_in_maze: cherry group column*4
@@ -923,65 +923,67 @@ ENDIF
     BNE loop_draw_next_cherry_group               ; Until all 5 groups (data index 27-31) are drawn
     JSR sub_C1A6C
     JSR sub_C26E8
+; Place the 6 apples at random.  An apple goes in a cell in columns 1-10 and rows
+; 0-10 that is brick with no cherry or apple, and has brick below it.
     LDA #6
     STA number_of_apples_on_screen_zp
-    STA zp_90_current_x_coord
+    STA zp_apples_to_place
 
 .skip_to_1031
-    JSR sub_C25E5
+    JSR get_random_number
 
 .loop_C1034
     SEC
     SBC #&0A
     BCS loop_C1034
-    ADC #&0B
+    ADC #&0B                                      ; Column = (random MOD 10) + 1, 1-10
     PHA
-    STA L0091
+    STA zp_apple_column
     ASL A
     ASL A
-    ADC L0091
+    ADC zp_apple_column                           ; column*5
     ADC #&0A
-    ASL A
-    LDY zp_90_current_x_coord
+    ASL A                                         ; X = (column*5 + 10)*2
+    LDY zp_apples_to_place
     STA apple_x_coordinate,Y
     TAX
     LDA #0
     STA apple_status_data_minus_1,Y
-    JSR sub_C25E5
+    JSR get_random_number
 
 .loop_C1053
     SEC
     SBC #&0B
     BCS loop_C1053
-    ADC #&0B
+    ADC #&0B                                      ; Row = random MOD 11, 0-10
     ASL A
-    STA L0091
+    STA zp_apple_row_x2                           ; row*2
     ASL A
     ASL A
     ASL A
-    STA L0092
+    STA zp_apple_row_x16                          ; row*16
     PLA
-    ORA L0092
-    TAY
+    ORA zp_apple_row_x16
+    TAY                                           ; Y = grid index, row*16 + column
     LDA realtime_maze_grid+16,Y
     LSR A
-    BCS skip_to_1031
+    BCS skip_to_1031                              ; Try again if the cell below is tunnel
     LDA realtime_maze_grid,Y
-    BNE skip_to_1031
+    BNE skip_to_1031                              ; Try again unless brick with no cherry or apple
     ORA #&80
-    STA realtime_maze_grid,Y
-    LDA L0091
+    STA realtime_maze_grid,Y                      ; Bit 7: cell holds an apple
+    LDA zp_apple_row_x2
     ASL A
     ASL A
     ASL A
-    ADC L0091
-    ADC #&15
-    LDY zp_90_current_x_coord
+    ADC zp_apple_row_x2                           ; row*18
+    ADC #&15                                      ; Y = row*18 + 21
+    LDY zp_apples_to_place
     STA game_pallet_data_4_or_apple_y_coord_minus_1,Y
     TAY
     JSR write_apple_to_screen_uncorrected
-    DEC zp_90_current_x_coord
-    BNE skip_to_1031
+    DEC zp_apples_to_place
+    BNE skip_to_1031                              ; Until all 6 apples are placed
 
 .initial_write_of_central_base_to_screen
     LDA #7
@@ -2014,7 +2016,7 @@ ENDIF
     LDA ball_state_zp
     CMP #&E3                                      ; Has the explosion ended?
     BNE continue_ball_explosion                   ; It has not ended, branch
-    JSR sub_C25E5                                 ; It has ended.  Call routine ???
+    JSR get_random_number                         ; It has ended.  Call routine ???
     AND #&3F
     BNE end_routine_02
 
@@ -2783,25 +2785,35 @@ code_to_relocate_1900 = sub_C18FF+1
     RTS
 
 ; ***************************************************************************************
-; Possibly checks for eaten cherries. &720,Y seems to be an important write area
-; 
+; Updates realtime_maze_grid for a sprite that has moved into the maze cell found by
+; get_maze_cell_from_xy.  Called for Mr Ee, from the apple code and from the monster
+; code (when L0098 = 4).
+;
+; If the sprite is exactly on the cell, the cell is marked as tunnel, and if it holds
+; a cherry the cherry is removed and remaining_cherry_count_zp reduced.
+; If it is between cells, the passage it is in is marked open in both cells: to the
+; right when the X offset is 4-7, and downwards when the Y offset is 2-7 (not 8).
+;
 ; On Entry:
-;     A: Unused - Corrupted
-;     X: Unused - Corrupted
-;     Y: Some sort of index to &720 data
+;     Y: Cell index from get_maze_cell_from_xy (row counted from 1)
+;     zp_cell_x_offset, zp_cell_y_offset: from get_maze_cell_from_xy
+;     zp_90_current_x_coord, zp_93_current_y_coord: sprite position
+; On Exit:
+;     L0000: 2 = cherry eaten, 0 = no cherry, bit 7 set = not exactly on a cell
+;     A, X, Y corrupted
 ; &2825 referenced 3 times by &12D6, &1E59, &2261
 .sub_check_for_eaten_cherries
-    LDA L0092
-    ORA L0095
-    BNE C1B4D
+    LDA zp_cell_x_offset
+    ORA zp_cell_y_offset
+    BNE C1B4D                                     ; Not exactly on the cell
     LDA realtime_maze_grid_offset_minus_16,Y
-    ORA #1
+    ORA #1                                        ; Bit 0: the cell is now tunnel
     STA realtime_maze_grid_offset_minus_16,Y
-    AND #2
+    AND #2                                        ; Bit 1: cherry?
     STA L0000
     BEQ possible_skip_no_cherry_eaten
     LDA realtime_maze_grid_offset_minus_16,Y
-    AND #&FD
+    AND #&FD                                      ; Remove the cherry from the grid
     STA realtime_maze_grid_offset_minus_16,Y
     LDA zp_90_current_x_coord
     LSR A
@@ -2816,29 +2828,29 @@ code_to_relocate_1900 = sub_C18FF+1
 ; &284D referenced 1 time by &1B29
 .C1B4D
     SEC
-    ROR L0000
-    LDA L0092
+    ROR L0000                                     ; Bit 7 set: not exactly on a cell
+    LDA zp_cell_x_offset
     CMP #8
     BCS C1B6A
     CMP #4
     BCC C1B6A
-    LDA realtime_maze_grid_offset_minus_16,Y
+    LDA realtime_maze_grid_offset_minus_16,Y      ; X offset 4-7: open this cell to the right ...
     ORA #&20 ; ' '
     STA realtime_maze_grid_offset_minus_16,Y
-    LDA realtime_maze_grid_offset_minus_16+1,Y
+    LDA realtime_maze_grid_offset_minus_16+1,Y    ; ... and the cell on the right to the left
     ORA #&10
     STA realtime_maze_grid_offset_minus_16+1,Y
 ; &286A referenced 2 times by &1B54, &1B58
 .C1B6A
-    LDA L0095
+    LDA zp_cell_y_offset
     CMP #2
     BCC possible_skip_no_cherry_eaten
     CMP #8
     BEQ possible_skip_no_cherry_eaten
-    LDA realtime_maze_grid_offset_minus_16,Y
+    LDA realtime_maze_grid_offset_minus_16,Y      ; Y offset 2-7: open this cell downwards ...
     ORA #4
     STA realtime_maze_grid_offset_minus_16,Y
-    LDA realtime_maze_grid,Y
+    LDA realtime_maze_grid,Y                      ; ... and the cell below upwards
     ORA #8
     STA realtime_maze_grid,Y
     RTS
@@ -3649,7 +3661,7 @@ code_to_relocate_1900 = sub_C18FF+1
     BMI C2020
     LDA next_monster_release_timer_zp
     BNE C1FEF
-    JSR sub_C25E5
+    JSR get_random_number
     AND #&1F
     BNE C2020
     LDA #&30 ; '0'
@@ -3694,7 +3706,7 @@ code_to_relocate_1900 = sub_C18FF+1
 .C202D
     LDA extra_monster_status_zp
     BMI C204D
-    JSR sub_C25E5
+    JSR get_random_number
     LSR A
     BNE C204D
     LDA extra_monster_status_zp
@@ -4029,7 +4041,7 @@ code_to_relocate_1900 = sub_C18FF+1
 ; &2F01 referenced 2 times by &21FA, &220B
 .C2201
     PHA
-    JSR sub_C25E5
+    JSR get_random_number
     AND #3
     TAX
     PLA
@@ -4057,7 +4069,7 @@ code_to_relocate_1900 = sub_C18FF+1
     BMI C223A
 ; &2F28 referenced 3 times by &2221, &222F, &2236
 .C2228
-    JSR sub_C25E5
+    JSR get_random_number
     AND #3
     CMP L00A4
     BEQ C2228
@@ -4072,7 +4084,7 @@ code_to_relocate_1900 = sub_C18FF+1
 .C223A
     LDA L0098
     BNE C2253
-    JSR sub_C25E5
+    JSR get_random_number
     CMP incrementing_counter_during_level_starting_at_scenenumber_plus_2_zp
     BCS C2253
     LDA zp_96_current_status_1
@@ -4236,7 +4248,7 @@ code_to_relocate_1900 = sub_C18FF+1
 .C232C
     LDA L0098
     BNE possible_update_a_monster
-    JSR sub_C25E5
+    JSR get_random_number
     LSR A
     BNE possible_update_a_monster
     LDX #&40 ; '@'
@@ -4755,29 +4767,37 @@ code_to_relocate_1900 = sub_C18FF+1
     JSR write_pre_selected_sprite_to_screen_routine
     JMP restore_sprite_xy_length_offset_to_default_x18_x10
 
+; ***************************************************************************************
+; Returns a pseudo-random number.  zp_random_seed is a 40-bit shift register
+; (&2A = lowest byte); each step shifts it left one bit, feeding in bit 19 EOR bit 32.
+; Eight steps are done, so all 8 bits of the result are new.
+;
+; On Exit:
+;     A: Random number (0-255)
+;     X, Y preserved
 ; &32E5 referenced 9 times by &1031, &1050, &1681, &1FE4, &2031, &2202, &2228, &223E, &2330
-.sub_C25E5
+.get_random_number
     TYA
     PHA
-    LDY #8
+    LDY #8                                        ; 8 steps
 ; &32E9 referenced 1 time by &25FC
 .loop_C25E9
-    LDA L002C
+    LDA zp_random_seed+2
     LSR A
     LSR A
-    LSR A
-    EOR L002E
-    ROR A
-    ROL L002A
-    ROL L002B
-    ROL L002C
-    ROL L002D
-    ROL L002E
+    LSR A                                         ; Bit 3 of &2C (bit 19) ...
+    EOR zp_random_seed+4                          ; ... EOR bit 0 of &2E (bit 32)
+    ROR A                                         ; into carry
+    ROL zp_random_seed                            ; Shift the 40 bits left, carry into bit 0
+    ROL zp_random_seed+1
+    ROL zp_random_seed+2
+    ROL zp_random_seed+3
+    ROL zp_random_seed+4
     DEY
     BNE loop_C25E9
     PLA
     TAY
-    LDA L002A
+    LDA zp_random_seed
     RTS
 
 ; &3303 referenced 4 times by &1290, &1316, &178E, &1D73
